@@ -12,11 +12,11 @@ import ComandosVoz from "@/components/ComandosVoz";
 import LeitorDoMouse from "@/components/LeitorDoMouse";
 import Menu from "@/components/Menu";
 import Narrador from "@/components/Narrador";
+import Rodape from "@/components/Rodape";
 import Tour from "@/components/Tour";
 import Voltar from "@/components/Voltar";
 import { SCRIPT_INICIAL } from "@/lib/acessibilidadeInicio";
 import { obterIdioma, tServidor } from "@/lib/i18n/servidor";
-import { APRESENTACAO } from "@/lib/links";
 import { TOUR_ACESSIBILIDADE, TOUR_GERAL, TOUR_MEGA } from "@/lib/tours";
 import "./globals.css";
 
@@ -79,14 +79,7 @@ export default async function RootLayout({ children }) {
             </Suspense>
             {children}
           </main>
-          <footer className="rodape">
-            {t(
-              "Trabalho de Interação Humano-Computador, Engenharia de Software, Univille, 2026.",
-            )}{" "}
-            <a href={APRESENTACAO} target="_blank" rel="noopener">
-              {t("Ver a apresentação ↗")}
-            </a>
-          </footer>
+          <Rodape />
           <ComandosVoz />
           <Narrador />
           <LeitorDoMouse />

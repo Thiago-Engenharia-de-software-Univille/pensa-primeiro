@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useT } from "./Idioma";
 
-const ITENS = [
+export const ITENS = [
   ["/estudar", "Estudar", "estudar"],
   ["/confira", "Confira a IA", "confira"],
   ["/painel", "Painel", "painel"],

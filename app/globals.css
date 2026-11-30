@@ -552,20 +552,90 @@ main {
   height: 30px;
 }
 
+/* ---------- rodapé (components/Rodape.js) ---------- */
 .rodape {
   max-width: 960px;
-  margin: 0 auto;
-  padding: 32px 16px 48px;
+  margin: 48px auto 0;
+  padding: 40px 16px 48px;
   border-top: 1px solid var(--linha);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--tinta-suave);
 }
 
-.rodape a {
+.rodape-grade {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 32px 24px;
+}
+
+.rodape-marca p {
+  max-width: 24ch;
+  margin: 12px 0 0;
+  line-height: 1.5;
+}
+
+.rodape-coluna h2 {
+  margin: 0 0 12px;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.rodape-coluna ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* links e botões do rodapé com a mesma cara: texto, sublinhado vermelho ao passar */
+.rodape-coluna a,
+.rodape-coluna button {
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--tinta);
-  text-decoration-color: var(--vermelho);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
   text-underline-offset: 4px;
-  white-space: nowrap;
+  cursor: pointer;
+  transition: text-decoration-color 0.15s;
+}
+
+.rodape-coluna a:hover,
+.rodape-coluna button:hover {
+  text-decoration-color: var(--vermelho);
+}
+
+.rodape-base {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.82rem;
+}
+
+.rodape-base p {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .rodape-grade {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rodape-marca {
+    grid-column: 1 / -1;
+  }
 }
 
 .botao {
