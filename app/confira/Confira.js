@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import CabecaRobo from "@/components/CabecaRobo";
+import { Ouvir } from "@/components/BotoesVoz";
 import { rodadas } from "@/lib/confira";
 import { registrarConferencia } from "@/lib/historico";
 import styles from "./confira.module.css";
@@ -119,6 +120,15 @@ export default function Confira() {
           <div className={styles.perguntaAluno}>
             <span className={styles.quem}>Pergunta de um aluno</span>
             <p>{rodada.pergunta}</p>
+            <Ouvir
+              className={styles.ouvir}
+              rotulo="Ouvir pergunta e resposta"
+              texto={() =>
+                `Pergunta de um aluno: ${rodada.pergunta} Resposta da IA: ${rodada.frases
+                  .map((f, i) => `Frase ${i + 1}: ${f}`)
+                  .join(" ")}`
+              }
+            />
           </div>
 
           <div className={styles.respostaIA}>
@@ -146,11 +156,17 @@ export default function Confira() {
                         onClick={() => escolher(i)}
                         disabled={respondeu}
                         aria-pressed={i === escolha}
+                        data-opcao={i + 1}
                       >
                         <span className={styles.numero} aria-hidden="true">
                           {i + 1}
                         </span>
+                        <span className="sr-only">Frase {i + 1}: </span>
                         <span>{frase}</span>
+                        {respondeu && ehErro && <span className="sr-only"> (esta era a frase errada)</span>}
+                        {respondeu && !ehErro && i === escolha && (
+                          <span className="sr-only"> (a sua escolha)</span>
+                        )}
                       </button>
                     </li>
                   );

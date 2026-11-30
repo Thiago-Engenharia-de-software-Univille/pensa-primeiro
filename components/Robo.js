@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { movimentoReduzido } from "@/lib/acessibilidade";
 
 // Robô no traço da apresentação "Desinteligência Humana".
 // - Olhos e cabeça seguem o mouse.
@@ -94,7 +95,7 @@ export default function Robo({ className }) {
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const parado = movimentoReduzido();
 
     let mouse = null; // posição do mouse no sistema de coordenadas do desenho
     let quadro = 0;
@@ -425,7 +426,7 @@ export default function Robo({ className }) {
 
   function quebrar() {
     quebradoRef.current = true;
-    const parado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const parado = movimentoReduzido();
     const passo = (ms, fn) => timersQuebra.current.push(setTimeout(fn, parado ? ms / 3 : ms));
     setQuebra("quebrado");
     expressarRef.current("tonto", 6000);

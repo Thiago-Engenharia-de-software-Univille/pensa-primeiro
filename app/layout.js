@@ -1,9 +1,15 @@
 import { Inter_Tight, Marcellus } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import Acessibilidade from "@/components/Acessibilidade";
 import CabecaRobo from "@/components/CabecaRobo";
+import ComandosVoz from "@/components/ComandosVoz";
+import Menu from "@/components/Menu";
+import Tour from "@/components/Tour";
 import Voltar from "@/components/Voltar";
+import { SCRIPT_INICIAL } from "@/lib/acessibilidadeInicio";
 import { APRESENTACAO } from "@/lib/links";
+import { TOUR_GERAL } from "@/lib/tours";
 import "./globals.css";
 
 const serifa = Marcellus({
@@ -24,21 +30,26 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR" className={`${serifa.variable} ${grotesca.variable}`}>
+    <html lang="pt-BR" className={`${serifa.variable} ${grotesca.variable}`} suppressHydrationWarning>
+      <head>
+        {/* aplica tamanho do texto, contraste e "menos animação" antes de pintar a página */}
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_INICIAL }} />
+      </head>
       <body>
+        <a href="#conteudo" className="pular">
+          Pular para o conteúdo
+        </a>
         <header className="topo">
           <Link href="/" className="marca" aria-label="Pensa Primeiro, início">
             <CabecaRobo />
             Pensa Primeiro
           </Link>
-          <nav className="menu">
-            <Link href="/estudar">Estudar</Link>
-            <Link href="/confira">Confira a IA</Link>
-            <Link href="/painel">Painel</Link>
-            <Link href="/sobre">Sobre</Link>
-          </nav>
+          <div className="topo-direita">
+            <Menu />
+            <Acessibilidade />
+          </div>
         </header>
-        <main>
+        <main id="conteudo" tabIndex={-1}>
           <Suspense fallback={null}>
             <Voltar />
           </Suspense>
@@ -50,6 +61,8 @@ export default function RootLayout({ children }) {
             Ver a apresentação ↗
           </a>
         </footer>
+        <ComandosVoz />
+        <Tour id="geral" passos={TOUR_GERAL} />
       </body>
     </html>
   );

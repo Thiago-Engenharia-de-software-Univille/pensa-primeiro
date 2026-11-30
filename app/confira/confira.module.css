@@ -337,3 +337,8 @@
     margin-left: 0;
   }
 }
+
+.ouvir {
+  margin-top: 6px;
+  color: var(--papel);
+}

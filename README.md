@@ -47,6 +47,18 @@ Para caber no plano gratuito e evitar abuso:
   curta entre conferências;
 - sem chave ou se a cota acabar, o site volta para o verificador local sem quebrar.
 
+## Acessibilidade
+
+Botão **Acessibilidade** no topo de todas as páginas:
+
+- **Comandos de voz:** fale o texto de qualquer botão ou link ("conferir minha resposta", "abrir dica 1", "painel") e ele é apertado. Também dá para dizer "escrever …", "ler a pergunta", "descer", "opção 2", "voltar" e "ajuda". Usa a Web Speech API: no Chrome e no Edge, o reconhecimento é o do Google. É grátis e não precisa de chave, mas não funciona no Firefox.
+- **Ditar** (microfone) nos campos de texto e **Ouvir** (leitura em voz alta) na pergunta e no Confira a IA.
+- Tamanho do texto, alto contraste e menos animação, guardados no navegador e aplicados antes de a página aparecer.
+- Teclado: link "Pular para o conteúdo", foco sempre visível, Esc fecha painel e tour, atalhos listados no painel.
+- Leitor de tela: menu com `aria-current`, dicas dos botões como `aria-description`, dicas e resultados anunciados (`aria-live`).
+
+**Tour do Parafuso:** na primeira visita, o robozinho da manutenção explica o site em balões (`lib/tours.js`). Na primeira pergunta aberta, ele explica o passo a passo do estudo. Dá para chamá-lo de novo pelo painel ou dizendo "tour".
+
 ## Licença
 
 Este projeto tem licença dupla: você pode usá-lo sob a **Apache 2.0** ([LICENSE-APACHE](LICENSE-APACHE))

@@ -8,6 +8,10 @@ import Etapas from "@/components/Etapas";
 import { perguntas, buscarPergunta, perguntaLivre, areaDe } from "@/lib/perguntas";
 import { NIVEIS, useNivel, suavizarRetorno } from "@/lib/nivel";
 import NivelSeletor from "@/components/NivelSeletor";
+import Tour from "@/components/Tour";
+import { Ditado, Ouvir } from "@/components/BotoesVoz";
+import { TOUR_ESTUDO } from "@/lib/tours";
+import { juntarDitado } from "@/lib/voz";
 import { registrar, RESULTADOS } from "@/lib/historico";
 import { podeVerificar, verificar } from "@/lib/verificador";
 import { conferirComIA } from "@/lib/conferirIA";
@@ -264,6 +268,7 @@ export default function Estudo() {
                   placeholder="Ex.: Como calcular a área de um triângulo?"
                   autoFocus
                 />
+                <Ditado campo="a sua pergunta" aoTexto={(t) => setTextoLivre(juntarDitado(textoLivre, t))} />
                 {avisoLivre && (
                   <p className={`${styles.retorno} ${styles.foco}`} role="status">
                     {avisoLivre}
@@ -312,7 +317,11 @@ export default function Estudo() {
           liberadas={etapa === "fim" ? 1 : dicasAbertas > 0 || etapa === "dicas" ? 3 : 2}
         />
         <div className={styles.topoDireita}>
-          {etapa !== "fim" && <NivelSeletor compacto />}
+          {etapa !== "fim" && (
+            <div data-tour="nivel">
+              <NivelSeletor compacto />
+            </div>
+          )}
           {etapa !== "fim" && (
             <button
               className="botao discreto"
@@ -326,9 +335,14 @@ export default function Estudo() {
         </div>
       </div>
 
-      <div className={styles.pergunta}>
+      <div className={styles.pergunta} data-tour="enunciado">
         <span className={styles.materia}>{pergunta.materia}</span>
         <h1 className={styles.enunciado}>{pergunta.enunciado}</h1>
+        <Ouvir
+          className={styles.ouvir}
+          rotulo="Ouvir a pergunta"
+          texto={() => [pergunta.enunciado, pergunta.codigo && "Com o código mostrado na tela."].filter(Boolean).join(" ")}
+        />
         {pergunta.codigo && (
           <pre className={styles.codigo}>
             <code>{pergunta.codigo}</code>
@@ -381,10 +395,13 @@ export default function Estudo() {
             maxLength={LIMITES.tentativa}
             placeholder="Eu acho que…"
             autoFocus
+            data-tour="tentativa"
           />
+          <Ditado campo="a sua tentativa" aoTexto={(t) => mudarTentativa(juntarDitado(tentativa, t))} />
           <div className="acoes">
             <button
               className="botao"
+              data-tour="conferir"
               disabled={!tentativaValida || conferindo}
               onClick={conferir}
               data-tip={
@@ -398,6 +415,7 @@ export default function Estudo() {
             </button>
             <button
               className="botao secundario"
+              data-tour="dica"
               disabled={(!tentativaValida && dicasAbertas === 0) || conferindo}
               onClick={() => irParaDicas()}
               data-tip="Mostra o painel de dicas ao lado. Elas continuam fechadas até você pedir."
@@ -455,6 +473,9 @@ export default function Estudo() {
               maxLength={LIMITES.tentativa}
               readOnly={etapa === "fim"}
             />
+            {etapa === "dicas" && (
+              <Ditado campo="a sua tentativa" aoTexto={(t) => mudarTentativa(juntarDitado(tentativa, t))} />
+            )}
             {etapa === "dicas" && (
               <div className="acoes">
                 {!respostaVista ? (
@@ -527,7 +548,7 @@ export default function Estudo() {
                 </button>
               </div>
             )}
-            <ol className={styles.dicas}>
+            <ol className={styles.dicas} aria-live="polite" data-ler="dicas">
               {dicas.map((texto, i) =>
                 i < dicasVisiveis && ocultas && !terminou ? (
                   <li key={i}>
@@ -625,6 +646,13 @@ export default function Estudo() {
             )}
           </div>
         </div>
+      )}
+
+      {etapa === "tentar" && (
+        <>
+          <span data-tour-pagina="estudo" hidden />
+          <Tour id="estudo" passos={TOUR_ESTUDO} depoisDe="geral" />
+        </>
       )}
     </section>
   );

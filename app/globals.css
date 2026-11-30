@@ -968,3 +968,690 @@ textarea {
 .robo.danca-saindo .mini {
   animation: mini-sai 1.2s ease-in both;
 }
+
+/* =====================================================================
+   Acessibilidade: teclado, leitor de tela, voz e preferências
+   ===================================================================== */
+
+/* o texto do tooltip (::after) é só visual: o leitor de tela recebe a dica como
+   aria-description (components/Acessibilidade.js), senão entraria no nome do botão */
+[data-tip]::after {
+  content: attr(data-tip);
+  content: attr(data-tip) / "";
+}
+
+/* foco do teclado sempre visível, escuro (contraste bom em qualquer fundo do site) */
+:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+.botao:focus-visible,
+textarea:focus-visible,
+.voltar:focus-visible,
+.etapa-botao:focus-visible,
+.nivel-opcoes button:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* link "Pular para o conteúdo": aparece só com o Tab */
+.pular {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 200;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-weight: 500;
+  text-decoration: none;
+  transition: top 0.15s;
+}
+
+.pular:focus {
+  top: 12px;
+}
+
+/* topo: menu + botão de acessibilidade */
+.topo-direita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.menu a {
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.menu a[aria-current="page"] {
+  color: var(--tinta);
+  border-bottom-color: var(--vermelho);
+}
+
+.a11y {
+  position: relative;
+}
+
+.a11y-botao {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 9px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.a11y-botao:hover,
+.a11y-botao[aria-expanded="true"] {
+  border-color: var(--tinta);
+}
+
+.a11y-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--vermelho);
+  box-shadow: 0 0 0 2px var(--papel);
+}
+
+.a11y-painel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 60;
+  display: grid;
+  gap: 14px;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 110px);
+  overflow: auto;
+  padding: 20px;
+  border: 1px solid var(--tinta);
+  border-radius: var(--raio);
+  background: var(--papel);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+}
+
+@media (max-width: 640px) {
+  .a11y-painel {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    top: 72px;
+    width: auto;
+  }
+}
+
+.a11y-titulo {
+  font-size: 1.4rem;
+}
+
+.a11y-aviso {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--vermelho-claro);
+  font-size: 0.9rem;
+}
+
+.a11y-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+}
+
+.a11y-nome {
+  display: grid;
+  gap: 2px;
+  font-weight: 500;
+}
+
+.a11y-desc {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+
+.a11y-acao {
+  padding: 7px 16px;
+  font-size: 0.9rem;
+}
+
+/* interruptor liga/desliga (role="switch") */
+.interruptor {
+  position: relative;
+  flex-shrink: 0;
+  width: 48px;
+  height: 28px;
+  border: 2px solid var(--tinta);
+  border-radius: 999px;
+  background: var(--papel);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.interruptor-bolinha {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tinta);
+  transition: transform 0.15s;
+}
+
+.interruptor[aria-checked="true"] {
+  background: var(--tinta);
+}
+
+.interruptor[aria-checked="true"] .interruptor-bolinha {
+  background: var(--papel);
+  transform: translateX(20px);
+}
+
+.interruptor:disabled {
+  border-color: #b9b9b7;
+  cursor: not-allowed;
+}
+
+.interruptor:disabled .interruptor-bolinha {
+  background: #b9b9b7;
+}
+
+.a11y-tamanhos {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+}
+
+.a11y-tamanhos button {
+  padding: 5px 11px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.a11y-tamanhos button.ativo {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.a11y-lista {
+  font-size: 0.88rem;
+}
+
+.a11y-lista summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.a11y-lista dl {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.a11y-lista dl div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px;
+}
+
+.a11y-lista dt {
+  font-weight: 500;
+}
+
+.a11y-lista dd {
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.a11y-lista kbd {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 1px 6px;
+  border: 1px solid var(--linha);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.a11y-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--linha);
+}
+
+.a11y-rodape .botao {
+  padding: 9px 18px;
+}
+
+/* botões de voz (ditar / ouvir) */
+.botao-voz {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  width: fit-content;
+  padding: 6px 13px 6px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.botao-voz:hover {
+  background: rgba(127, 127, 127, 0.12);
+}
+
+.botao-voz.ativo {
+  background: var(--vermelho);
+  border-color: var(--vermelho);
+  color: #fff;
+}
+
+.botao-voz.ativo svg {
+  animation: pulso-voz 1s ease-in-out infinite;
+}
+
+@keyframes pulso-voz {
+  50% { transform: scale(1.18); }
+}
+
+.ditado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 8px;
+}
+
+.ditado-estado {
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.ditado-estado:empty {
+  display: none;
+}
+
+/* aviso flutuante dos comandos de voz */
+.voz-status {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 12px 10px 16px;
+  border-radius: 16px;
+  background: var(--tinta);
+  color: var(--papel);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  font-size: 0.88rem;
+}
+
+.voz-ponto {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #8d8d8d;
+}
+
+.voz-ponto.ouvindo {
+  background: var(--vermelho);
+  animation: ouvindo 1.4s ease-out infinite;
+}
+
+@keyframes ouvindo {
+  0% { box-shadow: 0 0 0 0 rgba(255, 74, 74, 0.7); }
+  100% { box-shadow: 0 0 0 10px rgba(255, 74, 74, 0); }
+}
+
+.voz-textos {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.voz-titulo {
+  font-weight: 600;
+}
+
+.voz-dica {
+  font-weight: 400;
+  color: #bdbdbd;
+}
+
+.voz-ouvi {
+  overflow: hidden;
+  color: #bdbdbd;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.voz-resposta {
+  color: #fff;
+}
+
+.voz-desligar {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid #8d8d8d;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.voz-desligar:hover {
+  border-color: #fff;
+}
+
+.voz-desligar:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- tour com o Parafuso ---------- */
+
+.tour-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.tour-fundo.escuro {
+  background: rgba(20, 20, 20, 0.55);
+}
+
+.tour-foco {
+  position: fixed;
+  z-index: 101;
+  border-radius: 14px;
+  outline: 3px solid var(--vermelho);
+  box-shadow: 0 0 0 9999px rgba(20, 20, 20, 0.55);
+  pointer-events: none;
+  transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s;
+}
+
+.tour-balao {
+  position: fixed;
+  z-index: 102;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  padding: 18px 20px 16px;
+  border: 2px solid var(--tinta);
+  border-radius: 18px;
+  background: var(--papel);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  animation: balao-entra 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.tour-balao.lado-centro {
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+
+/* a pontinha do balão aponta para o que está em destaque */
+.tour-balao.lado-baixo::before,
+.tour-balao.lado-cima::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--ponta) - 10px);
+  width: 18px;
+  height: 18px;
+  background: var(--papel);
+  border: 2px solid var(--tinta);
+  rotate: 45deg;
+}
+
+.tour-balao.lado-baixo::before {
+  top: -11px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.tour-balao.lado-cima::before {
+  bottom: -11px;
+  border-left: none;
+  border-top: none;
+}
+
+@keyframes balao-entra {
+  from { opacity: 0; scale: 0.92; }
+  to { opacity: 1; scale: 1; }
+}
+
+.tour-guia {
+  grid-row: span 2;
+  align-self: start;
+  margin-top: 4px;
+  overflow: visible;
+}
+
+.tour-conteudo {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tour-passo {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.tour-titulo {
+  font-size: 1.35rem;
+}
+
+.tour-texto {
+  font-size: 0.95rem;
+}
+
+.tour-pontos {
+  display: flex;
+  gap: 5px;
+  align-self: center;
+}
+
+.tour-pontos span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--linha);
+  transition: width 0.2s;
+}
+
+.tour-pontos span.feito {
+  background: var(--tinta-suave);
+}
+
+.tour-pontos span.atual {
+  width: 20px;
+  background: var(--vermelho);
+}
+
+.tour-acoes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 10px;
+}
+
+.tour-acoes .botao {
+  padding: 9px 18px;
+}
+
+.tour-extras {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+@media (max-width: 480px) {
+  .tour-balao {
+    grid-template-columns: 1fr;
+  }
+  .tour-guia {
+    grid-row: auto;
+    width: 64px;
+    height: 46px;
+  }
+  .tour-extras {
+    margin-left: 0;
+  }
+}
+
+/* o Parafuso: mesmo desenho do robozinho da manutenção */
+.guia .g-peca { fill: #fff; stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; }
+.guia .g-traco { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linecap: round; }
+.guia .g-luz { fill: var(--vermelho); stroke: var(--tinta); stroke-width: 5; }
+.guia .g-olho { fill: #fff; }
+
+.guia .guia-corpo {
+  transform-box: view-box;
+  transform-origin: 335px 432px;
+  animation: guia-pula 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+@keyframes guia-pula {
+  0% { transform: translateY(14px) scale(0.9); }
+  60% { transform: translateY(-6px); }
+  100% { transform: none; }
+}
+
+/* falando: acena com a chave inglesa */
+.guia .guia-chave {
+  transform-box: view-box;
+  transform-origin: 304px 398px;
+  animation: guia-acena 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes guia-acena {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(22deg); }
+}
+
+.guia .g-luz {
+  animation: sinal 1.6s infinite;
+}
+
+.guia-preocupado .guia-corpo {
+  animation: guia-pula 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both, guia-treme 0.25s 0.6s ease-in-out 4 alternate;
+}
+
+@keyframes guia-treme {
+  from { transform: translateX(-2px); }
+  to { transform: translateX(2px); }
+}
+
+.guia-comemorando .guia-corpo {
+  animation: guia-comemora 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes guia-comemora {
+  from { transform: translateY(0) rotate(-3deg); }
+  to { transform: translateY(-8px) rotate(3deg); }
+}
+
+.guia-comemorando .guia-chave {
+  animation-duration: 0.35s;
+}
+
+/* ---------- preferências do painel ---------- */
+
+html[data-texto="grande"] {
+  font-size: 112.5%;
+}
+
+html[data-texto="maior"] {
+  font-size: 125%;
+}
+
+html[data-contraste] {
+  --fundo: #ffffff;
+  --papel: #ffffff;
+  --tinta: #000000;
+  --tinta-suave: #1e1e1e;
+  --linha: #4a4a4a;
+  --vermelho: #c40000;
+  --vermelho-claro: #ffd6d6;
+}
+
+html[data-contraste] a:not(.botao, .marca) {
+  text-decoration: underline;
+}
+
+html[data-contraste] .cartao,
+html[data-contraste] textarea {
+  border-width: 2px;
+}
+
+/* menos animação: pela opção do site ou pela preferência do sistema */
+html[data-calmo] *,
+html[data-calmo] *::before,
+html[data-calmo] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-balao,
+  .tour-foco,
+  .guia *,
+  .botao-voz svg,
+  .voz-ponto {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* com o aviso da voz no canto, sobra espaço no fim da página para ele não cobrir nada */
+html:has(.voz-status) .rodape {
+  padding-bottom: 110px;
+}
