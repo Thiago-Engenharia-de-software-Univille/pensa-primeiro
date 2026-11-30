@@ -1076,6 +1076,7 @@ main:focus {
   z-index: 60;
   display: grid;
   gap: 14px;
+  grid-template-columns: minmax(0, 1fr); /* nada (a lista de vozes) alarga o painel */
   width: min(380px, calc(100vw - 32px));
   max-height: calc(100vh - 110px);
   overflow: auto;
@@ -1719,4 +1720,28 @@ html:has(.voz-status) .rodape {
   border-color: var(--tinta);
   background: var(--tinta);
   color: var(--papel);
+}
+
+/* download da voz neural */
+.a11y-download {
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+}
+
+.a11y-barra {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--linha);
+}
+
+.a11y-barra span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--tinta);
+  transition: width 0.2s;
 }

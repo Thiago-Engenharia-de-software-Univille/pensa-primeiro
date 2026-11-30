@@ -11,7 +11,16 @@ import {
   TAMANHOS,
   usePreferencias,
 } from "@/lib/acessibilidade";
-import { calar, estaFalando, falar, lerPagina, limiteDaVoz, suportaFalar, suportaOuvir, vozesPortuguesas, vozNatural } from "@/lib/voz";
+import {
+  assinarPiper,
+  ehPiper,
+  idPiper,
+  lerEstadoPiper,
+  PREFIXO,
+  prepararPiper,
+  VOZES_PIPER,
+} from "@/lib/piper";
+import { calar, estaFalando, falar, lerPagina, limiteDaVoz, tentarPiperDeNovo, suportaFalar, suportaOuvir, vozesPortuguesas, vozNatural } from "@/lib/voz";
 import { COMANDOS } from "./ComandosVoz";
 
 const nada = () => () => {};
@@ -78,6 +87,13 @@ export default function Acessibilidade() {
   const ouve = useSyncExternalStore(nada, suportaOuvir, () => true);
   const fala = useSyncExternalStore(nada, suportaFalar, () => true);
   const vozes = useSyncExternalStore(assinarVozes, lerVozes, () => SEM_VOZES);
+  const piper = useSyncExternalStore(assinarPiper, lerEstadoPiper, lerEstadoPiper);
+  const vozPiper = ehPiper(prefs.vozNome) ? idPiper(prefs.vozNome) : null;
+
+  // voz neural escolhida antes: já vai abrindo (do cache) para a primeira fala não demorar
+  useEffect(() => {
+    if (vozPiper) prepararPiper(vozPiper);
+  }, [vozPiper]);
   const botaoRef = useRef(null);
   const painelRef = useRef(null);
   const tituloId = useId();
@@ -283,8 +299,9 @@ export default function Acessibilidade() {
                 <label className="a11y-nome" htmlFor={`${tituloId}-voz`}>
                   Voz
                   <span className="a11y-desc">
-                    As vozes vêm do seu navegador. As marcadas como “mais natural” soam mais humanas. No
-                    Edge, procure as “Natural” (Francisca, Thalita, Antonio).
+                    As vozes do Pensa Primeiro são neurais, soam como gente e chegam a 5×. Na primeira vez
+                    baixam uns 90 MB (depois ficam guardadas neste navegador). As do navegador não baixam
+                    nada.
                   </span>
                 </label>
                 <div className="a11y-voz">
@@ -292,15 +309,29 @@ export default function Acessibilidade() {
                     id={`${tituloId}-voz`}
                     className="a11y-select"
                     value={prefs.vozNome}
-                    onChange={(e) => mudarPreferencia("vozNome", e.target.value)}
+                    onChange={(e) => {
+                      calar();
+                      if (ehPiper(e.target.value)) tentarPiperDeNovo();
+                      mudarPreferencia("vozNome", e.target.value);
+                    }}
                   >
-                    <option value="">Automática (a mais natural)</option>
-                    {vozes.map((v) => (
-                      <option key={v.name} value={v.name}>
-                        {v.name.replace(/^(Microsoft|Google)\s+/, "").replace(/\s*-\s*Portuguese.*$/, "")}
-                        {vozNatural(v) ? " · mais natural" : ""}
-                      </option>
-                    ))}
+                    <optgroup label="Vozes do Pensa Primeiro (neurais)">
+                      {VOZES_PIPER.map((v, i) => (
+                        <option key={v.id} value={PREFIXO + v.id}>
+                          {v.nome}
+                          {i === 0 ? " · recomendada" : ""}
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Vozes do navegador">
+                      <option value="">Automática (a melhor do navegador)</option>
+                      {vozes.map((v) => (
+                        <option key={v.name} value={v.name}>
+                          {v.name.replace(/^(Microsoft|Google)\s+/, "").replace(/\s*-\s*Portuguese.*$/, "")}
+                          {vozNatural(v) ? " · mais natural" : ""}
+                        </option>
+                      ))}
+                    </optgroup>
                   </select>
                   <button
                     type="button"
@@ -313,6 +344,29 @@ export default function Acessibilidade() {
                     Testar
                   </button>
                 </div>
+                {vozPiper && piper.voz === vozPiper && (
+                  <div className="a11y-download" role="status">
+                    {piper.situacao === "baixando" && (
+                      <>
+                        <span>
+                          {piper.progresso > 0
+                            ? `Baixando a voz: ${Math.round(piper.progresso * 100)}%`
+                            : "Abrindo a voz…"}
+                        </span>
+                        <span className="a11y-barra" aria-hidden="true">
+                          <span style={{ width: `${Math.round(piper.progresso * 100)}%` }} />
+                        </span>
+                      </>
+                    )}
+                    {piper.situacao === "pronta" && <span>✓ Voz pronta e guardada neste navegador.</span>}
+                    {piper.situacao === "erro" && (
+                      <span>
+                        Não deu para abrir a voz neural ({piper.erro}). Enquanto isso, o site usa a voz do
+                        navegador.
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="a11y-linha a11y-coluna">
@@ -336,7 +390,7 @@ export default function Acessibilidade() {
                 {fala && Number(prefs.ritmo) > limiteDaVoz() && (
                   <p className="a11y-aviso" role="status">
                     Esta voz só vai até {formatarRitmo(limiteDaVoz())}, então vai ler nessa velocidade. Para
-                    ouvir mais rápido, escolha outra voz acima (no Edge, as “Natural” vão até 3×).
+                    ouvir mais rápido, escolha uma voz do Pensa Primeiro (vai até 5×).
                   </p>
                 )}
                 <div className="a11y-atalhos-ritmo">
