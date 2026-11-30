@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Medidor from "@/components/Medidor";
 import { tServidor } from "@/lib/i18n/servidor";
-import { APRESENTACAO, PDF_DO_TRABALHO } from "@/lib/links";
+import { APRESENTACAO, AUTOR, PDF_DO_TRABALHO } from "@/lib/links";
 import styles from "./sobre.module.css";
 
 export async function generateMetadata() {
@@ -76,14 +76,6 @@ const respostas = [
     "Mostra o quanto a pessoa está resolvendo sozinha.",
     "/painel",
   ],
-];
-
-const grupo = [
-  "Arthur",
-  "Henrique Leal",
-  "Henrique Miguel",
-  "Nicolas",
-  "Thiago W.",
 ];
 
 const referencias = [
@@ -200,8 +192,8 @@ export default async function Sobre() {
 
       <section className={`${styles.secao} ${styles.creditos}`}>
         <div>
-          <h2>{t("Grupo")}</h2>
-          <p className={styles.texto}>{grupo.join(", ")}</p>
+          <h2>{t("Feito por")}</h2>
+          <p className={styles.texto}>{AUTOR}</p>
           <p className={styles.nota}>
             {t("Engenharia de Software, Univille, 2026.")}
           </p>

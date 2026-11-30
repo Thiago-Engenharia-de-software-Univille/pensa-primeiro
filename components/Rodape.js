@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { movimentoReduzido } from "@/lib/acessibilidade";
-import { APRESENTACAO, CODIGO, GRUPO, PDF_DO_TRABALHO } from "@/lib/links";
+import { APRESENTACAO, AUTOR, CODIGO, PDF_DO_TRABALHO } from "@/lib/links";
 import CabecaRobo from "./CabecaRobo";
 import { useT } from "./Idioma";
 import { ITENS } from "./Menu";
@@ -105,7 +105,7 @@ export default function Rodape() {
           )}
         </p>
         <p>
-          {t("Grupo:")} {GRUPO.join(", ")}
+          {t("Feito por {nome}.", { nome: AUTOR })}
         </p>
         <p>{t("Código aberto: Apache 2.0 ou MIT.")}</p>
       </div>

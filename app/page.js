@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Robo from "@/components/Robo";
 import { tServidor } from "@/lib/i18n/servidor";
-import { APRESENTACAO, GRUPO } from "@/lib/links";
+import { APRESENTACAO } from "@/lib/links";
 import styles from "./inicio.module.css";
 
 const passos = [
@@ -203,9 +203,6 @@ export default async function Inicio() {
         </ol>
 
         <div className={styles.rodapeTrabalho}>
-          <p>
-            <strong>{t("Grupo:")}</strong> {GRUPO.join(", ")}
-          </p>
           <div className="acoes">
             <Link href="/sobre" className="botao secundario">
               {t("Ver a pesquisa completa")}
