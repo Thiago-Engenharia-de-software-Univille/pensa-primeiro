@@ -11,7 +11,7 @@ import {
   TAMANHOS,
   usePreferencias,
 } from "@/lib/acessibilidade";
-import { calar, estaFalando, falar, lerPagina, suportaFalar, suportaOuvir, vozesPortuguesas, vozNatural } from "@/lib/voz";
+import { calar, estaFalando, falar, lerPagina, limiteDaVoz, suportaFalar, suportaOuvir, vozesPortuguesas, vozNatural } from "@/lib/voz";
 import { COMANDOS } from "./ComandosVoz";
 
 const nada = () => () => {};
@@ -337,6 +337,12 @@ export default function Acessibilidade() {
                   onChange={(e) => mudarRitmo(e.target.value)}
                   style={{ "--pct": `${((prefs.ritmo - RITMO_MIN) / (RITMO_MAX - RITMO_MIN)) * 100}%` }}
                 />
+                {fala && Number(prefs.ritmo) > limiteDaVoz() && (
+                  <p className="a11y-aviso" role="status">
+                    Esta voz só vai até {formatarRitmo(limiteDaVoz())}, então vai ler nessa velocidade. Para
+                    ouvir mais rápido, escolha outra voz acima (no Edge, as “Natural” vão até 3×).
+                  </p>
+                )}
                 <div className="a11y-atalhos-ritmo">
                   {ATALHOS_RITMO.map(([nome, valor]) => (
                     <button
