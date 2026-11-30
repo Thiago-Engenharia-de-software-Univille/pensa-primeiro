@@ -320,10 +320,6 @@ export default function Acessibilidade() {
                   <span>
                     Velocidade da leitura: <strong>{formatarRitmo(prefs.ritmo)}</strong>
                   </span>
-                  <span className="a11y-desc">
-                    Quem usa leitor de tela costuma ouvir em 2× ou mais. As vozes do Google aceitam até uns
-                    2×; as “Natural” do Edge vão até 3×.
-                  </span>
                 </label>
                 <input
                   id={`${tituloId}-ritmo`}
