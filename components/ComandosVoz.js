@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { mudarPreferencia, usePreferencias } from "@/lib/acessibilidade";
-import { calar, falar, ouvir, quemOuve, textoParaLer } from "@/lib/voz";
+import { formatarRitmo, lerPreferencias, mudarPreferencia, RITMO_MAX, RITMO_MIN, usePreferencias } from "@/lib/acessibilidade";
+import { calar, falar, lerPagina, ouvir, quemOuve, textoParaLer } from "@/lib/voz";
 
 // Comandos de voz do site inteiro. Ligados no painel de acessibilidade.
 // A ideia é não precisar decorar nada: fale o texto de qualquer botão ou link que ele é
@@ -17,6 +17,7 @@ export const COMANDOS = [
   ["“Apagar tudo”", "limpa o campo de texto"],
   ["“Ler a pergunta” / “Ler a página”", "lê em voz alta"],
   ["“Parar”", "para a leitura"],
+  ["“Mais rápido” / “Mais devagar”", "muda a velocidade da fala"],
   ["“Descer” / “Subir”", "rola a página"],
   ["“Opção 2”", "escolhe a alternativa no Confira a IA"],
   ["“Voltar”", "volta uma etapa"],
@@ -129,8 +130,15 @@ function executar(frase, router) {
     return "Lendo as dicas.";
   }
   if (/^(ler|leia|le|lei)( a| esta| essa| toda a)? (pagina|tela|tudo)/.test(t)) {
-    falar(textoParaLer(document.querySelector("main")));
+    lerPagina();
     return "Lendo a página. Diga “parar” para parar.";
+  }
+  const ritmo = t.match(/^(fala |fale |ler |leia )?(mais )?(rapido|devagar|lento)$/);
+  if (ritmo) {
+    const atual = Number(lerPreferencias().ritmo) || 1;
+    const novo = Math.min(Math.max(atual + (ritmo[3] === "rapido" ? 0.25 : -0.25), RITMO_MIN), RITMO_MAX);
+    mudarPreferencia("ritmo", novo);
+    return `Velocidade ${formatarRitmo(novo).replace("×", " vezes")}.`;
   }
   if (/^(descer|desce|rolar para baixo|rola para baixo|para baixo|baixo)$/.test(t)) {
     window.scrollBy({ top: window.innerHeight * 0.6, behavior: "smooth" });

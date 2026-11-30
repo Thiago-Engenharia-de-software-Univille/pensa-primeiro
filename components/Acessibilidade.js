@@ -1,8 +1,17 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { aplicar, mudarPreferencia, TAMANHOS, usePreferencias, VELOCIDADES } from "@/lib/acessibilidade";
-import { calar, falar, suportaFalar, suportaOuvir, textoParaLer, vozesPortuguesas, vozNatural } from "@/lib/voz";
+import {
+  aplicar,
+  ATALHOS_RITMO,
+  formatarRitmo,
+  mudarPreferencia,
+  RITMO_MAX,
+  RITMO_MIN,
+  TAMANHOS,
+  usePreferencias,
+} from "@/lib/acessibilidade";
+import { calar, estaFalando, falar, lerPagina, suportaFalar, suportaOuvir, vozesPortuguesas, vozNatural } from "@/lib/voz";
 import { COMANDOS } from "./ComandosVoz";
 
 const nada = () => () => {};
@@ -33,7 +42,7 @@ const ATALHOS = [
   ["Enter ou Espaço", "aperta o botão"],
   ["Ctrl+Enter", "confere a tentativa"],
   ["1 a 4, ← →", "respondem no Confira a IA"],
-  ["Esc", "fecha este painel e o tour"],
+  ["Esc", "para a leitura, fecha este painel e o tour"],
 ];
 
 function Interruptor({ ligado, aoMudar, children, desativado = false, descricao }) {
@@ -92,6 +101,14 @@ export default function Acessibilidade() {
   }, []);
 
   useEffect(() => {
+    const parar = (e) => {
+      if (e.key === "Escape" && estaFalando()) calar();
+    };
+    document.addEventListener("keydown", parar);
+    return () => document.removeEventListener("keydown", parar);
+  }, []);
+
+  useEffect(() => {
     const pedido = (e) => e.detail?.abrir && setAberto(true);
     const avisoVoz = (e) => {
       setAviso(e.detail);
@@ -129,13 +146,24 @@ export default function Acessibilidade() {
     };
   }, [aberto]);
 
-  function lerPagina() {
+  function ouvirPagina() {
     if (lendo) {
       calar();
       return;
     }
-    falar(textoParaLer(document.querySelector("main")));
+    setAberto(false); // o painel sai da frente para o destaque aparecer
+    lerPagina();
     setLendo(true);
+  }
+
+  // velocidade: ao soltar o controle, uma frase curta mostra como ficou
+  const amostra = useRef(null);
+  function mudarRitmo(valor, comAmostra = true) {
+    const r = Math.min(Math.max(Number(valor), RITMO_MIN), RITMO_MAX);
+    mudarPreferencia("ritmo", r);
+    if (!comAmostra) return;
+    clearTimeout(amostra.current);
+    amostra.current = setTimeout(() => falar(`Lendo nesta velocidade: ${formatarRitmo(r).replace("×", " vezes")}.`), 350);
   }
 
   function chamarTour() {
@@ -230,12 +258,23 @@ export default function Acessibilidade() {
                 Narrar tudo em voz alta
               </Interruptor>
 
+              <Interruptor
+                ligado={prefs.lerAoPassar}
+                aoMudar={(v) => {
+                  if (!v) calar();
+                  mudarPreferencia("lerAoPassar", v);
+                }}
+                descricao="Fala o que está embaixo do mouse e o que recebe o foco do Tab: nome, tipo e estado."
+              >
+                Ler ao passar o mouse
+              </Interruptor>
+
               <div className="a11y-linha">
                 <span className="a11y-nome">
-                  Ler esta página agora
-                  <span className="a11y-desc">Lê todo o conteúdo da tela, do começo.</span>
+                  Ouvir a página inteira
+                  <span className="a11y-desc">Lê do começo ao fim, destacando o trecho. Esc para.</span>
                 </span>
-                <button type="button" className="botao secundario a11y-acao" onClick={lerPagina}>
+                <button type="button" className="botao secundario a11y-acao" onClick={ouvirPagina}>
                   {lendo ? "Parar" : "Ouvir"}
                 </button>
               </div>
@@ -276,22 +315,35 @@ export default function Acessibilidade() {
                 </div>
               </div>
 
-              <div className="a11y-linha">
-                <span className="a11y-nome" id={`${tituloId}-ritmo`}>
-                  Velocidade da fala
-                </span>
-                <div className="a11y-tamanhos" role="radiogroup" aria-labelledby={`${tituloId}-ritmo`}>
-                  {Object.entries(VELOCIDADES).map(([id, [nome]]) => (
+              <div className="a11y-linha a11y-coluna">
+                <label className="a11y-nome" htmlFor={`${tituloId}-ritmo`}>
+                  <span>
+                    Velocidade da leitura: <strong>{formatarRitmo(prefs.ritmo)}</strong>
+                  </span>
+                  <span className="a11y-desc">
+                    Quem usa leitor de tela costuma ouvir em 2× ou mais. As vozes do Google aceitam até uns
+                    2×; as “Natural” do Edge vão até 3×.
+                  </span>
+                </label>
+                <input
+                  id={`${tituloId}-ritmo`}
+                  className="a11y-ritmo"
+                  type="range"
+                  min={RITMO_MIN}
+                  max={RITMO_MAX}
+                  step="0.1"
+                  value={prefs.ritmo}
+                  aria-valuetext={formatarRitmo(prefs.ritmo).replace("×", " vezes")}
+                  onChange={(e) => mudarRitmo(e.target.value)}
+                  style={{ "--pct": `${((prefs.ritmo - RITMO_MIN) / (RITMO_MAX - RITMO_MIN)) * 100}%` }}
+                />
+                <div className="a11y-atalhos-ritmo">
+                  {ATALHOS_RITMO.map(([nome, valor]) => (
                     <button
-                      key={id}
+                      key={valor}
                       type="button"
-                      role="radio"
-                      aria-checked={prefs.velocidade === id}
-                      className={prefs.velocidade === id ? "ativo" : ""}
-                      onClick={() => {
-                        mudarPreferencia("velocidade", id);
-                        falar(nome === "Normal" ? "Velocidade normal." : `Velocidade ${nome.toLowerCase()}.`);
-                      }}
+                      aria-pressed={Number(prefs.ritmo) === valor}
+                      onClick={() => mudarRitmo(valor)}
                     >
                       {nome}
                     </button>

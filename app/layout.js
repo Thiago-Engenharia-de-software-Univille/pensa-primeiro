@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import Acessibilidade from "@/components/Acessibilidade";
 import CabecaRobo from "@/components/CabecaRobo";
 import ComandosVoz from "@/components/ComandosVoz";
+import LeitorDoMouse from "@/components/LeitorDoMouse";
 import Menu from "@/components/Menu";
 import Narrador from "@/components/Narrador";
 import Tour from "@/components/Tour";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }) {
         </footer>
         <ComandosVoz />
         <Narrador />
+        <LeitorDoMouse />
         <Tour id="geral" passos={TOUR_GERAL} />
       </body>
     </html>

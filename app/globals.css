@@ -1677,3 +1677,46 @@ html:has(.voz-status) .rodape {
   font: inherit;
   font-size: 0.9rem;
 }
+
+/* trecho sendo lido em voz alta (página inteira ou mouse por cima) */
+.lendo-agora {
+  outline: 3px solid var(--vermelho) !important;
+  outline-offset: 4px;
+}
+
+/* fundo só nos trechos de texto (em botão escuro, o fundo claro apagaria as letras) */
+:where(p, li, h1, h2, h3, h4, dt, dd, td, th, blockquote, figcaption, label, pre).lendo-agora {
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--vermelho-claro) 60%, transparent);
+}
+
+/* controle de velocidade */
+.a11y-ritmo {
+  width: 100%;
+  height: 28px;
+  accent-color: var(--tinta);
+  cursor: pointer;
+}
+
+.a11y-atalhos-ritmo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.a11y-atalhos-ritmo button {
+  padding: 5px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.a11y-atalhos-ritmo button[aria-pressed="true"] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
