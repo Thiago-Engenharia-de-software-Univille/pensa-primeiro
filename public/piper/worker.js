@@ -1,7 +1,8 @@
 /* Voz neural do Pensa Primeiro (Piper), rodando em segundo plano para não travar a página.
  *
  * - Motor: ONNX Runtime Web (cdnjs).
- * - Fonemas: piper_phonemize (eSpeak NG compilado para WebAssembly, jsdelivr).
+ * - Fonemas: eSpeak NG atual compilado para WebAssembly (Echogarden, jsdelivr), convertidos
+ *   para os sons com que cada voz foi treinada (ver paraIds).
  * - Vozes: modelos oficiais do Piper em português do Brasil (Hugging Face, licença aberta).
  *
  * O modelo (~63 MB) é baixado uma vez e guardado no cache do navegador.
@@ -14,11 +15,11 @@
  */
 
 const ORT = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/";
-const FONEMAS = "https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize";
+const ESPEAK = "https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/";
 const MODELOS = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/";
 const CACHE = "pensa-piper-v1";
 
-importScripts(ORT + "ort.wasm.min.js", FONEMAS + ".js");
+importScripts(ORT + "ort.wasm.min.js");
 ort.env.wasm.wasmPaths = ORT;
 ort.env.wasm.numThreads = 1; // sem isolamento de origem não há threads; 1 é o estável
 
@@ -79,38 +80,87 @@ async function carregar(voz) {
   }
 }
 
-// texto → números dos fonemas. Uma instância só do eSpeak, reaproveitada entre as frases
-// (criar uma nova a cada frase custava ~240 ms); se ela falhar, cria outra e tenta de novo.
-let fonemizador = null;
-let saida = [];
+// ---------- texto → fonemas → números ----------
+let espeak = null;
+function obterEspeak() {
+  espeak ??= (async () => {
+    const { default: iniciar } = await import(ESPEAK + "espeak-ng.js");
+    const modulo = await iniciar({ locateFile: (arquivo) => ESPEAK + arquivo });
+    return new modulo.eSpeakNGWorker();
+  })();
+  return espeak;
+}
 
-const novoFonemizador = () =>
-  createPiperPhonemize({
-    print: (linha) => saida.push(linha),
-    printErr: () => {},
-    locateFile: (arquivo) =>
-      arquivo.endsWith(".wasm") ? FONEMAS + ".wasm" : arquivo.endsWith(".data") ? FONEMAS + ".data" : arquivo,
+const ACENTOS = new Set(["ˈ", "ˌ"]);
+const CONSOANTES = new Set([..."pbtdkgɡfvszʃʒmnɲlʎ"]);
+
+// O eSpeak do navegador escreve alguns sons do português do Brasil de um jeito que as vozes
+// nunca viram no treino (dá sotaque estranho). Aqui eles viram os sons do treino:
+// "æ" (a fraco do fim) → "ɐ", "y" (e fraco do fim) → "ɪ", "r" forte → "x", "r" depois de
+// consoante → "ɾ". As contagens de sons do próprio modelo (phoneme_counts) confirmam a troca.
+function ajustarPtBr(som, anterior) {
+  if (som === "æ") return "ɐ";
+  if (som === "y") return "ɪ";
+  if (som === "r") return CONSOANTES.has(anterior) ? "ɾ" : "x";
+  if (som === "ə") return ""; // vogal "de apoio" ("pɔɾətɐ"), quase inexistente no treino
+  return som;
+}
+
+function paraIds(linhas, pontuacoes) {
+  const mapa = config.phoneme_id_map;
+  const ptBr = config.espeak.voice.startsWith("pt");
+  const ids = [mapa["^"][0], 0];
+  const por = (s) => {
+    if (mapa[s]) ids.push(mapa[s][0], 0);
+  };
+  let anterior = " ";
+  linhas.forEach((linha, i) => {
+    linha
+      .trim()
+      .split(/\s+/)
+      .forEach((palavra, j) => {
+        if (j > 0) por(" ");
+        for (const bruto of palavra.split("_").filter(Boolean)) {
+          let resto = bruto;
+          while (ACENTOS.has(resto[0])) {
+            por(resto[0]);
+            resto = resto.slice(1);
+          }
+          if (!resto) continue;
+          if (ptBr) resto = ajustarPtBr(resto, anterior);
+          if (!resto) continue;
+          if (mapa[resto]) por(resto); // som inteiro conhecido (inclui ditongos como "eɪ")
+          else for (const c of resto) por(c); // senão, letra por letra (ex.: "ɐ" + til)
+          anterior = [...resto].at(-1);
+        }
+        anterior = " ";
+      });
+    if (pontuacoes[i]) por(pontuacoes[i]);
+    if (i < linhas.length - 1) por(" ");
   });
+  ids.push(mapa["$"][0]);
+  return ids;
+}
 
-async function fonemas(texto, tentativa = 0) {
-  fonemizador ??= novoFonemizador();
-  const modulo = await fonemizador;
-  saida = [];
-  try {
-    modulo.callMain(["-l", config.espeak.voice, "--input", JSON.stringify([{ text: texto }]), "--espeak_data", "/espeak-ng-data"]);
-  } catch {}
-  let ids = null;
-  for (const linha of saida) {
-    try {
-      ids = JSON.parse(linha).phoneme_ids ?? ids;
-    } catch {}
+async function fonemas(texto) {
+  const voz = await obterEspeak();
+  voz.set_voice(config.espeak.voice);
+  // o eSpeak devolve uma linha por trecho e sem pontuação: separa os trechos aqui para
+  // devolver as pausas (vírgula, ponto, interrogação) que a voz conhece
+  const trechos = texto.match(/[^,.;:!?]+[,.;:!?]*/g) ?? [texto];
+  const linhas = [];
+  const pontuacoes = [];
+  for (const trecho of trechos) {
+    const pont = (trecho.match(/[,.;:!?]+$/) ?? [""])[0].slice(-1);
+    const fala = trecho.replace(/[,.;:!?]+$/, "").trim();
+    if (!fala) continue;
+    const { code, ipa } = voz.synthesize_ipa(fala);
+    if (code !== 0 || !ipa?.trim()) continue;
+    linhas.push(ipa.replace(/\n+/g, " "));
+    pontuacoes.push(pont);
   }
-  if (ids?.length) return ids;
-  if (tentativa === 0) {
-    fonemizador = null;
-    return fonemas(texto, 1);
-  }
-  throw new Error("Não consegui ler esse texto.");
+  if (!linhas.length) throw new Error("Não consegui ler esse texto.");
+  return paraIds(linhas, pontuacoes);
 }
 
 async function sintetizar(texto, escala) {
@@ -133,6 +183,12 @@ onmessage = ({ data }) => {
     try {
       if (data.tipo === "carregar") {
         await carregar(data.voz);
+      } else if (data.tipo === "fonemas") {
+        // para conferir a conversão (teste): devolve os sons que iriam para a voz
+        await carregar(data.voz);
+        const ids = await fonemas(data.texto);
+        const nomes = Object.fromEntries(Object.entries(config.phoneme_id_map).map(([k, v]) => [v[0], k]));
+        postMessage({ tipo: "fonemas", id: data.id, sons: ids.filter((n) => n !== 0).map((n) => nomes[n]).join("") });
       } else if (data.tipo === "falar") {
         await carregar(data.voz);
         const pcm = await sintetizar(data.texto, data.escala ?? 1);
