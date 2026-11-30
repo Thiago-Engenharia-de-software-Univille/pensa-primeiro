@@ -17,6 +17,7 @@ import {
   ouvir,
   quemOuve,
   textoParaLer,
+  vozParaVelocidade,
 } from "@/lib/voz";
 import { t as tr } from "@/lib/i18n";
 import { useT } from "./Idioma";
@@ -242,6 +243,7 @@ function executar(frase, router) {
       RITMO_MAX,
     );
     mudarPreferencia("ritmo", novo);
+    vozParaVelocidade(novo);
     return tr("Velocidade {v} vezes.", {
       v: formatarRitmo(novo).replace("×", ""),
     });

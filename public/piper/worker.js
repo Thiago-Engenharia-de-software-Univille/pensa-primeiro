@@ -34,14 +34,14 @@ const caminho = (voz) => {
   return `${MODELOS}${local.slice(0, 2)}/${local}/${nome}/${qualidade}/${voz}.onnx`;
 };
 
-async function baixar(url, aoProgresso) {
+async function baixar(url, aoProgresso, signal) {
   let cache = null;
   try {
     cache = await caches.open(CACHE);
     const guardado = await cache.match(url);
     if (guardado) return guardado.arrayBuffer();
   } catch {}
-  const resp = await fetch(url);
+  const resp = await fetch(url, { signal });
   if (!resp.ok) throw new Error(`Não consegui baixar a voz (${resp.status}).`);
   const total = Number(resp.headers.get("content-length")) || 0;
   const leitor = resp.body.getReader();
@@ -64,15 +64,19 @@ async function baixar(url, aoProgresso) {
 async function carregar(voz) {
   if (vozAtual === voz && sessao) return;
   if (carregando?.voz === voz) return carregando.promessa;
+  const controle = new AbortController();
   const promessa = (async () => {
     const url = caminho(voz);
-    config = JSON.parse(new TextDecoder().decode(await baixar(url + ".json")));
-    const modelo = await baixar(url, (carregado, total) => postMessage({ tipo: "progresso", carregado, total }));
-    sessao = await ort.InferenceSession.create(modelo, { executionProviders: ["wasm"] });
+    const cfg = JSON.parse(new TextDecoder().decode(await baixar(url + ".json", null, controle.signal)));
+    const modelo = await baixar(url, (carregado, total) => postMessage({ tipo: "progresso", voz, carregado, total }), controle.signal);
+    const nova = await ort.InferenceSession.create(modelo, { executionProviders: ["wasm"] });
+    if (controle.signal.aborted) throw new DOMException("cancelado", "AbortError");
+    config = cfg;
+    sessao = nova;
     vozAtual = voz;
     postMessage({ tipo: "pronto", voz });
   })();
-  carregando = { voz, promessa };
+  carregando = { voz, promessa, controle };
   try {
     await promessa;
   } finally {
@@ -178,6 +182,9 @@ async function sintetizar(texto, escala) {
 }
 
 onmessage = ({ data }) => {
+  // pediu outra voz no meio de um download (ex.: trocou o idioma): cancela o antigo na hora,
+  // em vez de esperar os ~60 MB dele terminarem na fila
+  if (data.tipo === "carregar" && carregando && carregando.voz !== data.voz) carregando.controle.abort();
   // uma coisa por vez: o modelo não roda duas sínteses ao mesmo tempo
   fila = fila.then(async () => {
     try {
@@ -196,6 +203,7 @@ onmessage = ({ data }) => {
         postMessage({ tipo: "audio", id: data.id, pcm: copia, taxa: config.audio.sample_rate }, [copia.buffer]);
       }
     } catch (e) {
+      if (e?.name === "AbortError" && data.id == null) return; // download cancelado de propósito
       postMessage({ tipo: "erro", id: data.id, mensagem: e?.message ?? String(e) });
     }
   });

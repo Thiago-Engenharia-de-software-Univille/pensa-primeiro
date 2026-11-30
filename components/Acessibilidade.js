@@ -38,6 +38,8 @@ import {
   limiteDaVoz,
   tentarPiperDeNovo,
   suportaFalar,
+  vozParaIdioma,
+  vozParaVelocidade,
   suportaOuvir,
   vozesDoIdioma,
   vozNatural,
@@ -135,6 +137,11 @@ export default function Acessibilidade() {
   useEffect(() => {
     if (vozPiper) prepararPiper(vozPiper);
   }, [vozPiper]);
+
+  // trocou o idioma com uma voz neural: passa para a do idioma novo (e baixa ela)
+  useEffect(() => {
+    vozParaIdioma(idioma);
+  }, [idioma]);
   const botaoRef = useRef(null);
   const abertoPeloTour = useRef(false);
   const painelRef = useRef(null);
@@ -258,6 +265,7 @@ export default function Acessibilidade() {
   function mudarRitmo(valor, comAmostra = true) {
     const r = Math.min(Math.max(Number(valor), RITMO_MIN), RITMO_MAX);
     mudarPreferencia("ritmo", r);
+    vozParaVelocidade(r); // fora do 1×: já baixa a voz neural do idioma
     if (!comAmostra) return;
     clearTimeout(amostra.current);
     amostra.current = setTimeout(
