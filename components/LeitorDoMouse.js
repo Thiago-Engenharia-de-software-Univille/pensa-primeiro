@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePreferencias } from "@/lib/acessibilidade";
 import { destacar, emFala, falar, textoParaLer } from "@/lib/voz";
+import { t } from "@/lib/i18n";
 
 // "Ler ao passar o mouse": fala o que está embaixo do mouse e também o que recebe o foco
 // do teclado (Tab), do jeito que um leitor de tela faz: nome, tipo e estado.
@@ -10,7 +11,8 @@ import { destacar, emFala, falar, textoParaLer } from "@/lib/voz";
 
 const INTERATIVO =
   "a[href], button, input, textarea, select, summary, [role='button'], [role='radio'], [role='switch'], [role='tab'], [role='option'], [role='img'][aria-label]";
-const TEXTO = "h1, h2, h3, h4, p, li, dt, dd, blockquote, figcaption, caption, th, td, pre, label, legend";
+const TEXTO =
+  "h1, h2, h3, h4, p, li, dt, dd, blockquote, figcaption, caption, th, td, pre, label, legend";
 
 function nomeDe(el) {
   const rotulado = el.getAttribute("aria-labelledby");
@@ -26,30 +28,47 @@ function nomeDe(el) {
 
 function papelDe(el) {
   const papel = el.getAttribute("role");
-  if (papel === "switch") return "interruptor";
-  if (papel === "radio" || papel === "option") return "opção";
-  if (papel === "tab") return "aba";
-  if (papel === "img") return "imagem";
-  if (el.matches("a")) return "link";
-  if (el.matches("textarea, input[type='text'], input:not([type])")) return "campo de texto";
-  if (el.matches("input[type='range']")) return "controle deslizante";
-  if (el.matches("select")) return "lista de opções";
-  if (el.matches("summary")) return "seção que abre";
-  return "botão";
+  if (papel === "switch") return t("interruptor");
+  if (papel === "radio" || papel === "option") return t("opção");
+  if (papel === "tab") return t("aba");
+  if (papel === "img") return t("imagem");
+  if (el.matches("a")) return t("link");
+  if (el.matches("textarea, input[type='text'], input:not([type])"))
+    return t("campo de texto");
+  if (el.matches("input[type='range']")) return t("controle deslizante");
+  if (el.matches("select")) return t("lista de opções");
+  if (el.matches("summary")) return t("seção que abre");
+  return t("botão");
 }
 
 function estadoDe(el) {
   const estado = [];
-  if (el.getAttribute("aria-current") === "page") estado.push("página atual");
+  if (el.getAttribute("aria-current") === "page")
+    estado.push(t("página atual"));
   const marcado = el.getAttribute("aria-checked");
-  if (marcado) estado.push(el.getAttribute("role") === "switch" ? (marcado === "true" ? "ligado" : "desligado") : marcado === "true" ? "selecionada" : "");
-  if (el.getAttribute("aria-pressed") === "true") estado.push("marcado");
-  if (el.getAttribute("aria-selected") === "true") estado.push("selecionada");
-  if (el.getAttribute("aria-haspopup") === "listbox") estado.push("lista de opções");
-  const aberto = el.getAttribute("aria-expanded") ?? (el.matches("summary") ? String(el.parentElement?.open) : null);
-  if (aberto) estado.push(aberto === "true" ? "aberto" : "fechado");
-  if (el.disabled || el.getAttribute("aria-disabled") === "true") estado.push("desativado");
-  if (el.matches("input[type='range']")) estado.push(el.getAttribute("aria-valuetext") || el.value);
+  if (marcado)
+    estado.push(
+      el.getAttribute("role") === "switch"
+        ? marcado === "true"
+          ? t("ligado")
+          : t("desligado")
+        : marcado === "true"
+          ? t("selecionada")
+          : "",
+    );
+  if (el.getAttribute("aria-pressed") === "true") estado.push(t("marcado"));
+  if (el.getAttribute("aria-selected") === "true")
+    estado.push(t("selecionada"));
+  if (el.getAttribute("aria-haspopup") === "listbox")
+    estado.push(t("lista de opções"));
+  const aberto =
+    el.getAttribute("aria-expanded") ??
+    (el.matches("summary") ? String(el.parentElement?.open) : null);
+  if (aberto) estado.push(aberto === "true" ? t("aberto") : t("fechado"));
+  if (el.disabled || el.getAttribute("aria-disabled") === "true")
+    estado.push(t("desativado"));
+  if (el.matches("input[type='range']"))
+    estado.push(el.getAttribute("aria-valuetext") || el.value);
   return estado.filter(Boolean).join(", ");
 }
 
@@ -60,13 +79,17 @@ function descrever(el) {
     const estado = estadoDe(el);
     if (estado) partes.push(estado);
     if (el.matches("textarea, input[type='text']") && el.value.trim())
-      partes.push(`Escrito: ${el.value.trim().slice(0, 160)}`);
+      partes.push(
+        t("Escrito: {texto}", { texto: el.value.trim().slice(0, 160) }),
+      );
     const dica = el.getAttribute("aria-description");
     if (dica) partes.push(dica);
     return emFala(partes);
   }
   const texto = textoParaLer(el);
-  return el.matches("h1, h2, h3, h4") ? emFala([`${texto.replace(/[.!?…:;,\s]+$/, "")}, título`]) : texto;
+  return el.matches("h1, h2, h3, h4")
+    ? emFala([`${texto.replace(/[.!?…:;,\s]+$/, "")}, ${t("título")}`])
+    : texto;
 }
 
 function alvoDe(no) {

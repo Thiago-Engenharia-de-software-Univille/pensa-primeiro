@@ -1,9 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
-import { movimentoReduzido } from "@/lib/acessibilidade";
+import {
+  lerPreferencias,
+  movimentoReduzido,
+  mudarPreferencia,
+} from "@/lib/acessibilidade";
+import { useT } from "./Idioma";
 import { calar } from "@/lib/voz";
 import { Ouvir } from "./BotoesVoz";
 import Guia from "./Guia";
@@ -40,8 +52,15 @@ function achar(seletor) {
 const FOLGA = 8; // espaço em volta do destaque
 const MARGEM = 16; // distância mínima da borda da tela
 
-export default function Tour({ id, passos, depoisDe = null, automatico = true }) {
+export default function Tour({
+  id,
+  passos,
+  depoisDe = null,
+  automatico = true,
+}) {
   const router = useRouter();
+  const t = useT();
+  const [pulando, setPulando] = useState(false); // perguntando: pular só esta tela ou todos?
   const [lista, setLista] = useState(null); // passos que existem nesta tela; null = fechado
   const [indice, setIndice] = useState(0);
   const [ret, setRet] = useState(null);
@@ -54,9 +73,12 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
 
   const abrir = useCallback(
     (outros) => {
-      const existentes = (outros ?? passos).filter((p) => !p.alvo || achar(p.alvo));
-    if (!existentes.length) return;
+      const existentes = (outros ?? passos).filter(
+        (p) => !p.alvo || achar(p.alvo),
+      );
+      if (!existentes.length) return;
       focoAntes.current = document.activeElement;
+      setPulando(false);
       setIndice(0);
       setLista(existentes);
     },
@@ -69,7 +91,8 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
     setLista(null);
     setRet(null);
     const antes = focoAntes.current;
-    if (antes && document.contains(antes)) antes.focus?.({ preventScroll: true });
+    if (antes && document.contains(antes))
+      antes.focus?.({ preventScroll: true });
     window.dispatchEvent(new CustomEvent("pensa:tour-fim", { detail: { id } }));
   }, [id]);
 
@@ -78,6 +101,7 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
     if (!automatico) return;
     let timer;
     const tentar = () => {
+      if (!lerPreferencias().parafuso) return; // a pessoa desligou os tours
       if (tourVisto(id) || (depoisDe && !tourVisto(depoisDe))) return;
       if (document.querySelector(".tour-balao")) return;
       clearTimeout(timer);
@@ -118,7 +142,10 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
       const comportamento = movimentoReduzido() ? "auto" : "smooth";
       // alvo alto (textarea, robô): topo dele perto do alto da tela, sobra espaço para o balão
       if (r.height > window.innerHeight * 0.3)
-        window.scrollTo({ top: window.scrollY + r.top - 90, behavior: comportamento });
+        window.scrollTo({
+          top: window.scrollY + r.top - 90,
+          behavior: comportamento,
+        });
       else el.scrollIntoView({ block: "center", behavior: comportamento });
     }
     medir();
@@ -141,7 +168,7 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
   // foco no botão principal a cada passo (teclado e leitor de tela já começam ali)
   useEffect(() => {
     if (passo) principalRef.current?.focus({ preventScroll: true });
-  }, [passo]);
+  }, [passo, pulando]);
 
   // mede o balão a cada passo para saber se cabe embaixo ou em cima do destaque
   useLayoutEffect(() => {
@@ -152,6 +179,10 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
   if (!passo) return null;
 
   const ultimo = indice === lista.length - 1;
+  const pularTodos = () => {
+    mudarPreferencia("parafuso", false); // volta a ligar em Acessibilidade
+    fechar();
+  };
   const proximo = () => (ultimo ? fechar() : setIndice(indice + 1));
   const anterior = () => indice > 0 && setIndice(indice - 1);
 
@@ -161,7 +192,9 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
       fechar();
     } else if (e.key === "Tab") {
       // o foco fica dentro do balão enquanto ele está aberto
-      const focaveis = [...balaoRef.current.querySelectorAll("button, a[href]")];
+      const focaveis = [
+        ...balaoRef.current.querySelectorAll("button, a[href]"),
+      ];
       const i = focaveis.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) {
         e.preventDefault();
@@ -180,7 +213,10 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
   let ponta = largura / 2;
   if (ret) {
     const meio = ret.x + ret.l / 2;
-    const esquerda = Math.min(Math.max(meio - largura / 2, MARGEM), tela.l - largura - MARGEM);
+    const esquerda = Math.min(
+      Math.max(meio - largura / 2, MARGEM),
+      tela.l - largura - MARGEM,
+    );
     ponta = Math.min(Math.max(meio - esquerda, 28), largura - 28);
     const precisa = altura + FOLGA + 14 + MARGEM;
     const espacoBaixo = tela.a - (ret.y + ret.a);
@@ -193,7 +229,10 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
     } else {
       // alvo grande: o balão fica no canto com mais espaço, por cima de parte do destaque
       lado = "solto";
-      estilo = espacoBaixo >= ret.y ? { left: esquerda, bottom: MARGEM } : { left: esquerda, top: MARGEM };
+      estilo =
+        espacoBaixo >= ret.y
+          ? { left: esquerda, bottom: MARGEM }
+          : { left: esquerda, top: MARGEM };
     }
   }
 
@@ -207,7 +246,12 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
         <div
           className="tour-foco"
           aria-hidden="true"
-          style={{ left: ret.x - FOLGA, top: ret.y - FOLGA, width: ret.l + FOLGA * 2, height: ret.a + FOLGA * 2 }}
+          style={{
+            left: ret.x - FOLGA,
+            top: ret.y - FOLGA,
+            width: ret.l + FOLGA * 2,
+            height: ret.a + FOLGA * 2,
+          }}
         />
       )}
       <div
@@ -220,25 +264,60 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
         aria-describedby={textoId}
         onKeyDown={teclas}
       >
-        <Guia key={indice} className="tour-guia" humor={ultimo ? "comemorando" : (passo.humor ?? "falando")} />
+        <Guia
+          key={indice}
+          className="tour-guia"
+          humor={ultimo ? "comemorando" : (passo.humor ?? "falando")}
+        />
         <div className="tour-conteudo" aria-live="polite">
           <p className="tour-passo">
-            Passo {indice + 1} de {lista.length}
+            {t("Passo {n} de {total}", { n: indice + 1, total: lista.length })}
           </p>
           <h2 id={tituloId} className="tour-titulo">
-            {passo.titulo}
+            {t(passo.titulo)}
           </h2>
           <p id={textoId} className="tour-texto">
-            {passo.texto}
+            {t(passo.texto)}
           </p>
         </div>
         <div className="tour-pontos" aria-hidden="true">
           {lista.map((_, i) => (
-            <span key={i} className={i === indice ? "atual" : i < indice ? "feito" : ""} />
+            <span
+              key={i}
+              className={i === indice ? "atual" : i < indice ? "feito" : ""}
+            />
           ))}
         </div>
         <div className="tour-acoes">
-          {passo.acoes ? (
+          {pulando ? (
+            <>
+              <p className="tour-pular-pergunta">
+                {t("Pular só esta tela ou todos os tours?")}
+              </p>
+              <button
+                ref={principalRef}
+                type="button"
+                className="botao"
+                onClick={fechar}
+              >
+                {t("Só esta tela")}
+              </button>
+              <button
+                type="button"
+                className="botao secundario"
+                onClick={pularTodos}
+              >
+                {t("Todos os tours")}
+              </button>
+              <button
+                type="button"
+                className="botao discreto"
+                onClick={() => setPulando(false)}
+              >
+                {t("Voltar")}
+              </button>
+            </>
+          ) : passo.acoes ? (
             passo.acoes.map((a, i) => (
               <button
                 key={a.rotulo}
@@ -251,29 +330,47 @@ export default function Tour({ id, passos, depoisDe = null, automatico = true })
                   a.aoClicar?.();
                 }}
               >
-                {a.rotulo}
+                {t(a.rotulo)}
               </button>
             ))
           ) : (
             <>
-              <button ref={principalRef} type="button" className="botao" onClick={proximo}>
-                {passo.botao ?? "Próximo"}
+              <button
+                ref={principalRef}
+                type="button"
+                className="botao"
+                onClick={proximo}
+              >
+                {t(passo.botao ?? "Próximo")}
               </button>
               {indice > 0 && (
-                <button type="button" className="botao secundario" onClick={anterior}>
-                  Anterior
+                <button
+                  type="button"
+                  className="botao secundario"
+                  onClick={anterior}
+                >
+                  {t("Anterior")}
                 </button>
               )}
             </>
           )}
-          <span className="tour-extras">
-            <Ouvir texto={() => `${passo.titulo}. ${passo.texto}`} />
-            {!ultimo && (
-              <button type="button" className="botao discreto" onClick={fechar}>
-                Pular tour
-              </button>
-            )}
-          </span>
+          {!pulando && (
+            <span className="tour-extras">
+              <Ouvir
+                texto={() => `${t(passo.titulo)}. ${t(passo.texto)}`}
+                rotulo={t("Ouvir")}
+              />
+              {!ultimo && (
+                <button
+                  type="button"
+                  className="botao discreto"
+                  onClick={() => setPulando(true)}
+                >
+                  {t("Pular tour")}
+                </button>
+              )}
+            </span>
+          )}
         </div>
       </div>
     </div>,

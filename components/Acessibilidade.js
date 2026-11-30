@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   aplicar,
   ATALHOS_RITMO,
@@ -9,8 +15,10 @@ import {
   RITMO_MAX,
   RITMO_MIN,
   TAMANHOS,
+  TEMAS,
   usePreferencias,
 } from "@/lib/acessibilidade";
+import { useIdioma, useT, TrocaIdioma } from "./Idioma";
 import {
   assinarPiper,
   ehPiper,
@@ -19,8 +27,20 @@ import {
   PREFIXO,
   prepararPiper,
   VOZES_PIPER,
+  doIdioma,
 } from "@/lib/piper";
-import { calar, estaFalando, falar, lerPagina, limiteDaVoz, tentarPiperDeNovo, suportaFalar, suportaOuvir, vozesPortuguesas, vozNatural } from "@/lib/voz";
+import {
+  calar,
+  estaFalando,
+  falar,
+  lerPagina,
+  limiteDaVoz,
+  tentarPiperDeNovo,
+  suportaFalar,
+  suportaOuvir,
+  vozesDoIdioma,
+  vozNatural,
+} from "@/lib/voz";
 import { COMANDOS } from "./ComandosVoz";
 import Lista from "./Lista";
 
@@ -30,7 +50,7 @@ const nada = () => () => {};
 let vozesCache = [];
 let vozesChave = "";
 function lerVozes() {
-  const vozes = vozesPortuguesas();
+  const vozes = vozesDoIdioma();
   const chave = vozes.map((v) => v.name).join("|");
   if (chave !== vozesChave) {
     vozesChave = chave;
@@ -41,11 +61,13 @@ function lerVozes() {
 function assinarVozes(avisar) {
   if (!suportaFalar()) return () => {};
   window.speechSynthesis.addEventListener("voiceschanged", avisar);
-  return () => window.speechSynthesis.removeEventListener("voiceschanged", avisar);
+  return () =>
+    window.speechSynthesis.removeEventListener("voiceschanged", avisar);
 }
 const SEM_VOZES = [];
 
-const TESTE = "Oi! Eu sou o Parafuso. É com esta voz que eu vou ler o site para você. Bora estudar?";
+const TESTE =
+  "Oi! Eu sou o Parafuso. É com esta voz que eu vou ler o site para você. Bora estudar?";
 
 const ATALHOS = [
   ["Tab / Shift+Tab", "anda pelos botões e links"],
@@ -55,7 +77,13 @@ const ATALHOS = [
   ["Esc", "para a leitura, fecha este painel e o tour"],
 ];
 
-function Interruptor({ ligado, aoMudar, children, desativado = false, descricao }) {
+function Interruptor({
+  ligado,
+  aoMudar,
+  children,
+  desativado = false,
+  descricao,
+}) {
   const id = useId();
   return (
     <div className="a11y-linha">
@@ -82,14 +110,24 @@ function Interruptor({ ligado, aoMudar, children, desativado = false, descricao 
 // botões (data-tip) disponíveis para o leitor de tela, como descrição.
 export default function Acessibilidade() {
   const prefs = usePreferencias();
+  const t = useT();
+  const idioma = useIdioma();
   const [aberto, setAberto] = useState(false);
   const [lendo, setLendo] = useState(false);
   const [aviso, setAviso] = useState(null);
   const ouve = useSyncExternalStore(nada, suportaOuvir, () => true);
   const fala = useSyncExternalStore(nada, suportaFalar, () => true);
   const vozes = useSyncExternalStore(assinarVozes, lerVozes, () => SEM_VOZES);
-  const piper = useSyncExternalStore(assinarPiper, lerEstadoPiper, lerEstadoPiper);
-  const vozPiper = ehPiper(prefs.vozNome) ? idPiper(prefs.vozNome) : null;
+  const piper = useSyncExternalStore(
+    assinarPiper,
+    lerEstadoPiper,
+    lerEstadoPiper,
+  );
+  // a voz neural escolhida só vale no idioma dela
+  const vozPiper =
+    ehPiper(prefs.vozNome) && doIdioma(idPiper(prefs.vozNome), idioma)
+      ? idPiper(prefs.vozNome)
+      : null;
 
   // voz neural escolhida antes: já vai abrindo (do cache) para a primeira fala não demorar
   useEffect(() => {
@@ -113,7 +151,12 @@ export default function Acessibilidade() {
     };
     copiar();
     const obs = new MutationObserver(copiar);
-    obs.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-tip"] });
+    obs.observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-tip"],
+    });
     return () => obs.disconnect();
   }, []);
 
@@ -145,16 +188,26 @@ export default function Acessibilidade() {
   // aberto: Esc fecha e devolve o foco; clicar fora fecha
   useEffect(() => {
     if (!aberto) return;
-    painelRef.current?.querySelector("button, [href]")?.focus({ preventScroll: true });
+    painelRef.current
+      ?.querySelector("button, [href]")
+      ?.focus({ preventScroll: true });
     const tecla = (e) => {
       // Esc dentro da lista de vozes fecha só a lista
-      if (e.key === "Escape" && !document.querySelector(".tour-balao") && !e.target.closest?.("[role='listbox']")) {
+      if (
+        e.key === "Escape" &&
+        !document.querySelector(".tour-balao") &&
+        !e.target.closest?.("[role='listbox']")
+      ) {
         setAberto(false);
         botaoRef.current?.focus();
       }
     };
     const fora = (e) => {
-      if (!painelRef.current?.contains(e.target) && !botaoRef.current?.contains(e.target)) setAberto(false);
+      if (
+        !painelRef.current?.contains(e.target) &&
+        !botaoRef.current?.contains(e.target)
+      )
+        setAberto(false);
     };
     document.addEventListener("keydown", tecla);
     document.addEventListener("pointerdown", fora);
@@ -181,13 +234,25 @@ export default function Acessibilidade() {
     mudarPreferencia("ritmo", r);
     if (!comAmostra) return;
     clearTimeout(amostra.current);
-    amostra.current = setTimeout(() => falar(`Lendo nesta velocidade: ${formatarRitmo(r).replace("×", " vezes")}.`), 350);
+    amostra.current = setTimeout(
+      () =>
+        falar(
+          t("Lendo nesta velocidade: {v} vezes.", {
+            v: formatarRitmo(r).replace("×", ""),
+          }),
+        ),
+      350,
+    );
   }
 
   function chamarTour() {
     setAberto(false);
-    const pagina = document.querySelector("[data-tour-pagina]")?.dataset.tourPagina ?? "geral";
-    window.dispatchEvent(new CustomEvent("pensa:tour", { detail: { id: pagina } }));
+    const pagina =
+      document.querySelector("[data-tour-pagina]")?.dataset.tourPagina ??
+      "geral";
+    window.dispatchEvent(
+      new CustomEvent("pensa:tour", { detail: { id: pagina } }),
+    );
   }
 
   return (
@@ -201,15 +266,25 @@ export default function Acessibilidade() {
         onClick={() => setAberto(!aberto)}
         data-tour="acessibilidade"
       >
-        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           <circle cx="12" cy="4.5" r="1.8" fill="currentColor" stroke="none" />
           <path d="M5 8.5l7 1.5 7-1.5M12 10v4.5M12 14.5l-3.5 6M12 14.5l3.5 6" />
         </svg>
-        <span className="a11y-botao-texto">Acessibilidade</span>
+        <span className="a11y-botao-texto">{t("Acessibilidade")}</span>
         {prefs.voz && (
           <>
             <span className="a11y-ponto" aria-hidden="true" />
-            <span className="sr-only">(voz ligada)</span>
+            <span className="sr-only">{t("(voz ligada)")}</span>
           </>
         )}
       </button>
@@ -223,7 +298,7 @@ export default function Acessibilidade() {
           aria-labelledby={tituloId}
         >
           <h2 id={tituloId} className="a11y-titulo">
-            Acessibilidade
+            {t("Acessibilidade")}
           </h2>
 
           {aviso && (
@@ -242,21 +317,23 @@ export default function Acessibilidade() {
             desativado={!ouve}
             descricao={
               ouve
-                ? "Fale o nome de um botão e ele é apertado. Usa o reconhecimento de voz do Google, no navegador."
-                : "Este navegador não reconhece voz. Use o Chrome ou o Edge."
+                ? t(
+                    "Fale o nome de um botão e ele é apertado. Usa o reconhecimento de voz do Google, no navegador.",
+                  )
+                : t("Este navegador não reconhece voz. Use o Chrome ou o Edge.")
             }
           >
-            Comandos de voz
+            {t("Comandos de voz")}
           </Interruptor>
 
           {prefs.voz && (
             <details className="a11y-lista" open>
-              <summary>O que dá para falar</summary>
+              <summary>{t("O que dá para falar")}</summary>
               <dl>
                 {COMANDOS.map(([dizer, faz]) => (
                   <div key={dizer}>
-                    <dt>{dizer}</dt>
-                    <dd>{faz}</dd>
+                    <dt>{t(dizer)}</dt>
+                    <dd>{t(faz)}</dd>
                   </div>
                 ))}
               </dl>
@@ -271,9 +348,11 @@ export default function Acessibilidade() {
                   if (!v) calar();
                   mudarPreferencia("narrar", v);
                 }}
-                descricao="Fala sozinho o que aparece: página nova, retorno da conferência, dicas e o tour."
+                descricao={t(
+                  "Fala sozinho o que aparece: página nova, retorno da conferência, dicas e o tour.",
+                )}
               >
-                Narrar tudo em voz alta
+                {t("Narrar tudo em voz alta")}
               </Interruptor>
 
               <Interruptor
@@ -282,34 +361,44 @@ export default function Acessibilidade() {
                   if (!v) calar();
                   mudarPreferencia("lerAoPassar", v);
                 }}
-                descricao="Fala o que está embaixo do mouse e o que recebe o foco do Tab: nome, tipo e estado."
+                descricao={t(
+                  "Fala o que está embaixo do mouse e o que recebe o foco do Tab: nome, tipo e estado.",
+                )}
               >
-                Ler ao passar o mouse
+                {t("Ler ao passar o mouse")}
               </Interruptor>
 
               <div className="a11y-linha">
                 <span className="a11y-nome">
-                  Ouvir a página inteira
-                  <span className="a11y-desc">Lê do começo ao fim, destacando o trecho. Esc para.</span>
+                  {t("Ouvir a página inteira")}
+                  <span className="a11y-desc">
+                    {t("Lê do começo ao fim, destacando o trecho. Esc para.")}
+                  </span>
                 </span>
-                <button type="button" className="botao secundario a11y-acao" onClick={ouvirPagina}>
-                  {lendo ? "Parar" : "Ouvir"}
+                <button
+                  type="button"
+                  className="botao secundario a11y-acao"
+                  onClick={ouvirPagina}
+                >
+                  {lendo ? t("Parar") : t("Ouvir")}
                 </button>
               </div>
 
               <div className="a11y-linha a11y-coluna">
                 <span className="a11y-nome">
-                  <span id={`${tituloId}-voz`}>Voz</span>
+                  <span id={`${tituloId}-voz`}>{t("Voz")}</span>
                   <span className="a11y-desc">
-                    As vozes do Pensa Primeiro são neurais, soam como gente e chegam a 5×. Na primeira vez
-                    baixam uns 90 MB (depois ficam guardadas neste navegador). As do navegador não baixam
-                    nada.
+                    {t(
+                      "As vozes do Pensa Primeiro são neurais, soam como gente e chegam a 5×. Na primeira vez baixam uns 90 MB (depois ficam guardadas neste navegador). As do navegador não baixam nada.",
+                    )}
                   </span>
                 </span>
                 <div className="a11y-voz">
                   <Lista
                     rotuloId={`${tituloId}-voz`}
-                    valor={prefs.vozNome}
+                    valor={
+                      vozPiper || !ehPiper(prefs.vozNome) ? prefs.vozNome : ""
+                    }
                     aoMudar={(v) => {
                       calar();
                       if (ehPiper(v)) tentarPiperDeNovo();
@@ -317,21 +406,29 @@ export default function Acessibilidade() {
                     }}
                     grupos={[
                       {
-                        titulo: "Vozes do Pensa Primeiro (neurais)",
-                        opcoes: VOZES_PIPER.map((v, i) => ({
+                        titulo: t("Vozes do Pensa Primeiro (neurais)"),
+                        opcoes: VOZES_PIPER[idioma].map((v, i) => ({
                           valor: PREFIXO + v.id,
                           rotulo: v.nome,
-                          detalhe: i === 0 ? "recomendada" : "neural",
+                          detalhe: i === 0 ? t("recomendada") : t("neural"),
                         })),
                       },
                       {
-                        titulo: "Vozes do navegador",
+                        titulo: t("Vozes do navegador"),
                         opcoes: [
-                          { valor: "", rotulo: "Automática", detalhe: "a melhor do navegador" },
+                          {
+                            valor: "",
+                            rotulo: t("Automática"),
+                            detalhe: t("a melhor do navegador"),
+                          },
                           ...vozes.map((v) => ({
                             valor: v.name,
-                            rotulo: v.name.replace(/^(Microsoft|Google)\s+/, "").replace(/\s*-\s*Portuguese.*$/, ""),
-                            detalhe: vozNatural(v) ? "mais natural" : "do navegador",
+                            rotulo: v.name
+                              .replace(/^(Microsoft|Google)\s+/, "")
+                              .replace(/\s*-\s*(Portuguese|English).*$/, ""),
+                            detalhe: vozNatural(v)
+                              ? t("mais natural")
+                              : t("do navegador"),
                           })),
                         ],
                       },
@@ -341,11 +438,11 @@ export default function Acessibilidade() {
                     type="button"
                     className="botao secundario a11y-acao"
                     onClick={() => {
-                      falar(TESTE);
+                      falar(t(TESTE));
                       setLendo(true);
                     }}
                   >
-                    Testar
+                    {t("Testar")}
                   </button>
                 </div>
                 {vozPiper && piper.voz === vozPiper && (
@@ -354,19 +451,33 @@ export default function Acessibilidade() {
                       <>
                         <span>
                           {piper.progresso > 0
-                            ? `Baixando a voz: ${Math.round(piper.progresso * 100)}%`
-                            : "Abrindo a voz…"}
+                            ? t("Baixando a voz: {p}%", {
+                                p: Math.round(piper.progresso * 100),
+                              })
+                            : t("Abrindo a voz…")}
                         </span>
                         <span className="a11y-barra" aria-hidden="true">
-                          <span style={{ width: `${Math.round(piper.progresso * 100)}%` }} />
+                          <span
+                            style={{
+                              width: `${Math.round(piper.progresso * 100)}%`,
+                            }}
+                          />
                         </span>
                       </>
                     )}
-                    {piper.situacao === "pronta" && <span>✓ Voz pronta e guardada neste navegador.</span>}
+                    {piper.situacao === "pronta" && (
+                      <span>
+                        {t("✓ Voz pronta e guardada neste navegador.")}
+                      </span>
+                    )}
                     {piper.situacao === "erro" && (
                       <span>
-                        Não deu para abrir a voz neural ({piper.erro}). Enquanto isso, o site usa a voz do
-                        navegador.
+                        {t(
+                          "Não deu para abrir a voz neural ({erro}). Enquanto isso, o site usa a voz do navegador.",
+                          {
+                            erro: piper.erro,
+                          },
+                        )}
                       </span>
                     )}
                   </div>
@@ -376,7 +487,8 @@ export default function Acessibilidade() {
               <div className="a11y-linha a11y-coluna">
                 <label className="a11y-nome" htmlFor={`${tituloId}-ritmo`}>
                   <span>
-                    Velocidade da leitura: <strong>{formatarRitmo(prefs.ritmo)}</strong>
+                    {t("Velocidade da leitura:")}{" "}
+                    <strong>{formatarRitmo(prefs.ritmo)}</strong>
                   </span>
                 </label>
                 <input
@@ -387,14 +499,20 @@ export default function Acessibilidade() {
                   max={RITMO_MAX}
                   step="0.1"
                   value={prefs.ritmo}
-                  aria-valuetext={formatarRitmo(prefs.ritmo).replace("×", " vezes")}
+                  aria-valuetext={t("{v} vezes", {
+                    v: formatarRitmo(prefs.ritmo).replace("×", ""),
+                  })}
                   onChange={(e) => mudarRitmo(e.target.value)}
-                  style={{ "--pct": `${((prefs.ritmo - RITMO_MIN) / (RITMO_MAX - RITMO_MIN)) * 100}%` }}
+                  style={{
+                    "--pct": `${((prefs.ritmo - RITMO_MIN) / (RITMO_MAX - RITMO_MIN)) * 100}%`,
+                  }}
                 />
                 {fala && Number(prefs.ritmo) > limiteDaVoz() && (
                   <p className="a11y-aviso" role="status">
-                    Esta voz só vai até {formatarRitmo(limiteDaVoz())}, então vai ler nessa velocidade. Para
-                    ouvir mais rápido, escolha uma voz do Pensa Primeiro (vai até 5×).
+                    {t(
+                      "Esta voz só vai até {v}, então vai ler nessa velocidade. Para ouvir mais rápido, escolha uma voz do Pensa Primeiro (vai até 5×).",
+                      { v: formatarRitmo(limiteDaVoz()) },
+                    )}
                   </p>
                 )}
                 <div className="a11y-atalhos-ritmo">
@@ -405,7 +523,7 @@ export default function Acessibilidade() {
                       aria-pressed={Number(prefs.ritmo) === valor}
                       onClick={() => mudarRitmo(valor)}
                     >
-                      {nome}
+                      {t(nome)}
                     </button>
                   ))}
                 </div>
@@ -414,10 +532,43 @@ export default function Acessibilidade() {
           )}
 
           <div className="a11y-linha">
-            <span className="a11y-nome" id={`${tituloId}-texto`}>
-              Tamanho do texto
+            <span className="a11y-nome" id={`${tituloId}-tema`}>
+              {t("Tema")}
             </span>
-            <div className="a11y-tamanhos" role="radiogroup" aria-labelledby={`${tituloId}-texto`}>
+            <div
+              className="a11y-tamanhos"
+              role="radiogroup"
+              aria-labelledby={`${tituloId}-tema`}
+            >
+              {Object.entries(TEMAS).map(([id, nome]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="radio"
+                  aria-checked={prefs.tema === id}
+                  className={prefs.tema === id ? "ativo" : ""}
+                  onClick={() => mudarPreferencia("tema", id)}
+                >
+                  {t(nome)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="a11y-linha">
+            <span className="a11y-nome">{t("Idioma")}</span>
+            <TrocaIdioma />
+          </div>
+
+          <div className="a11y-linha">
+            <span className="a11y-nome" id={`${tituloId}-texto`}>
+              {t("Tamanho do texto")}
+            </span>
+            <div
+              className="a11y-tamanhos"
+              role="radiogroup"
+              aria-labelledby={`${tituloId}-texto`}
+            >
               {Object.entries(TAMANHOS).map(([id, nome]) => (
                 <button
                   key={id}
@@ -427,41 +578,58 @@ export default function Acessibilidade() {
                   className={prefs.texto === id ? "ativo" : ""}
                   onClick={() => mudarPreferencia("texto", id)}
                 >
-                  {nome}
+                  {t(nome)}
                 </button>
               ))}
             </div>
           </div>
 
-          <Interruptor ligado={prefs.contraste} aoMudar={(v) => mudarPreferencia("contraste", v)}>
-            Alto contraste
+          <Interruptor
+            ligado={prefs.contraste}
+            aoMudar={(v) => mudarPreferencia("contraste", v)}
+          >
+            {t("Alto contraste")}
           </Interruptor>
 
           <Interruptor
             ligado={prefs.calmo}
             aoMudar={(v) => mudarPreferencia("calmo", v)}
-            descricao="Para as animações do site e dos robôs."
+            descricao={t("Para as animações do site e dos robôs.")}
           >
-            Menos animação
+            {t("Menos animação")}
+          </Interruptor>
+
+          <Interruptor
+            ligado={prefs.parafuso}
+            aoMudar={(v) => mudarPreferencia("parafuso", v)}
+            descricao={t(
+              "Na primeira vez em cada tela, o robozinho explica como ela funciona.",
+            )}
+          >
+            {t("Parafuso explica as telas novas")}
           </Interruptor>
 
           <details className="a11y-lista">
-            <summary>Atalhos de teclado</summary>
+            <summary>{t("Atalhos de teclado")}</summary>
             <dl>
               {ATALHOS.map(([tecla, faz]) => (
                 <div key={tecla}>
                   <dt>
-                    <kbd>{tecla}</kbd>
+                    <kbd>{t(tecla)}</kbd>
                   </dt>
-                  <dd>{faz}</dd>
+                  <dd>{t(faz)}</dd>
                 </div>
               ))}
             </dl>
           </details>
 
           <div className="a11y-rodape">
-            <button type="button" className="botao secundario" onClick={chamarTour}>
-              Chamar o Parafuso (tour)
+            <button
+              type="button"
+              className="botao secundario"
+              onClick={chamarTour}
+            >
+              {t("Chamar o Parafuso (tour)")}
             </button>
             <button
               type="button"
@@ -471,7 +639,7 @@ export default function Acessibilidade() {
                 botaoRef.current?.focus();
               }}
             >
-              Fechar
+              {t("Fechar")}
             </button>
           </div>
         </div>

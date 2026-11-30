@@ -1,6 +1,10 @@
 // O Parafuso: o robozinho de manutenção (o mesmo desenho do conserto e da dança),
 // agora também guia do tour. As formas são idênticas às do MiniRobo em Robo.js.
-export default function Guia({ className = "", tamanho = 84, humor = "falando" }) {
+export default function Guia({
+  className = "",
+  tamanho = 84,
+  humor = "falando",
+}) {
   return (
     <svg
       className={`guia guia-${humor} ${className}`}
@@ -12,7 +16,14 @@ export default function Guia({ className = "", tamanho = 84, humor = "falando" }
       <g className="guia-corpo">
         <circle className="g-peca" cx="318" cy="424" r="9" />
         <circle className="g-peca" cx="352" cy="424" r="9" />
-        <rect className="g-peca" x="304" y="380" width="62" height="40" rx="10" />
+        <rect
+          className="g-peca"
+          x="304"
+          y="380"
+          width="62"
+          height="40"
+          rx="10"
+        />
         <rect x="318" y="390" width="34" height="18" rx="5" fill="#1e1e1e" />
         <circle className="g-olho" cx="335" cy="399" r="4" />
         <line className="g-traco" x1="335" y1="380" x2="335" y2="366" />

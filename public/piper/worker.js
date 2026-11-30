@@ -16,7 +16,7 @@
 
 const ORT = "https://cdnjs.cloudflare.com/ajax/libs/onnxruntime-web/1.18.0/";
 const ESPEAK = "https://cdn.jsdelivr.net/npm/@echogarden/espeak-ng-emscripten@0.3.5/";
-const MODELOS = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pt/pt_BR/";
+const MODELOS = "https://huggingface.co/rhasspy/piper-voices/resolve/main/";
 const CACHE = "pensa-piper-v1";
 
 importScripts(ORT + "ort.wasm.min.js");
@@ -30,8 +30,8 @@ let carregando = null;
 let fila = Promise.resolve();
 
 const caminho = (voz) => {
-  const [, nome, qualidade] = voz.split("-"); // pt_BR-faber-medium
-  return `${MODELOS}${nome}/${qualidade}/${voz}.onnx`;
+  const [local, nome, qualidade] = voz.split("-"); // pt_BR-faber-medium → pt/pt_BR/faber/medium/
+  return `${MODELOS}${local.slice(0, 2)}/${local}/${nome}/${qualidade}/${voz}.onnx`;
 };
 
 async function baixar(url, aoProgresso) {

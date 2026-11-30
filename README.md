@@ -47,11 +47,17 @@ Para caber no plano gratuito e evitar abuso:
   curta entre conferências;
 - sem chave ou se a cota acabar, o site volta para o verificador local sem quebrar.
 
+## Idiomas e tema
+
+- **Português e inglês:** os botões PT | EN ficam no topo e também no painel de Acessibilidade. A escolha fica num cookie, então o servidor já entrega a página no idioma certo. O texto fica em português no código, dentro de `t("…")`; o dicionário está em `lib/i18n/en.js`. As perguntas e as rodadas do Confira a IA têm a versão em inglês no próprio arquivo (campo `en`). A IA confere e o chat responde no idioma escolhido, e a voz (ouvir e falar) também acompanha o idioma.
+- **Modo escuro:** segue o tema do sistema ou a escolha do painel (Automático, Claro ou Escuro). As cores são variáveis em `app/globals.css`, e o robô e o Parafuso mantêm o desenho original nos dois temas.
+
 ## Acessibilidade
 
 Botão **Acessibilidade** no topo de todas as páginas:
 
 - **Comandos de voz:** fale o texto de qualquer botão ou link ("conferir minha resposta", "abrir dica 1", "painel") e ele é apertado. Também dá para dizer "escrever …", "ler a pergunta", "descer", "opção 2", "voltar" e "ajuda". Usa a Web Speech API: no Chrome e no Edge, o reconhecimento é o do Google. É grátis e não precisa de chave, mas não funciona no Firefox.
+- **Responder por voz:** no Estudar, "Falar a resposta" escreve o que a pessoa fala, e dizer "conferir" envia (e "apagar tudo" limpa); no Confira a IA, "Responder por voz" escolhe a frase pelo número ou por um pedaço dela.
 - **Ditar** (microfone) nos campos de texto e **Ouvir** (leitura em voz alta) na pergunta e no Confira a IA.
 - **Narrar tudo em voz alta:** lê sozinho o que aparece, como um leitor de tela: página nova, retorno da conferência, dicas, balões do tour e respostas dos comandos de voz. Liga junto com os comandos de voz.
 - **Ouvir a página inteira:** lê do começo ao fim, destacando o trecho e rolando junto (Esc para).
@@ -69,6 +75,8 @@ Botão **Acessibilidade** no topo de todas as páginas:
 4. Só o resto vai para o Gemini (`/api/ajuda`), com um roteiro do site e regras rígidas.
 
 O servidor repete os filtros, só repassa o texto da IA quando o assunto é o site e descarta respostas longas, com código ou com listas. Os limites são os mesmos da conferência.
+
+**Tours do Parafuso:** cada tela tem o seu (início, lista de perguntas, pergunta, dicas, Confira a IA e Painel). "Pular tour" pergunta se é para pular só aquela tela ou todos (dá para religar em Acessibilidade).
 
 **Tour do Parafuso:** na primeira visita, o robozinho da manutenção explica o site em balões (`lib/tours.js`). Na primeira pergunta aberta, ele explica o passo a passo do estudo. Dá para chamá-lo de novo pelo painel ou dizendo "tour".
 

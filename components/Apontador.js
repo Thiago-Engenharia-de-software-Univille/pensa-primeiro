@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { DESTINOS } from "@/lib/ajuda";
+import { t } from "@/lib/i18n";
 
 // Leva a pessoa até uma parte do site e aponta para ela com o balão do Parafuso.
 // Pedido pelo chat de ajuda: window.dispatchEvent(new CustomEvent("pensa:levar",
@@ -16,7 +17,9 @@ const visivel = (sel) => {
 };
 
 function balao(passos) {
-  window.dispatchEvent(new CustomEvent("pensa:tour", { detail: { id: "apontar", passos } }));
+  window.dispatchEvent(
+    new CustomEvent("pensa:tour", { detail: { id: "apontar", passos } }),
+  );
 }
 
 // espera a parte aparecer (a página nova pode estar carregando) e aponta
@@ -27,19 +30,22 @@ function apontar(d) {
       balao([
         {
           alvo: d.alvo,
-          titulo: `Tá aqui: ${d.nome}`,
-          texto: "Achei! Se precisar de mais alguma coisa, é só me chamar no botão de dúvidas.",
+          titulo: t("Tá aqui: {nome}", { nome: t(d.nome) }),
+          texto:
+            "Achei! Se precisar de mais alguma coisa, é só me chamar no botão de dúvidas.",
           botao: "Valeu!",
         },
       ]);
     } else if (tentativas++ < 30) setTimeout(tentar, 100);
-    else if (d.semAlvo) balao([{ titulo: d.nome, texto: d.semAlvo, botao: "Entendi" }]);
+    else if (d.semAlvo)
+      balao([{ titulo: t(d.nome), texto: d.semAlvo, botao: "Entendi" }]);
   };
   tentar();
 }
 
 // a página onde a parte fica, com o link do menu (para mostrar o caminho)
-const paginaDe = (d) => Object.values(DESTINOS).find((p) => p.rota === d.rota && p.menu);
+const paginaDe = (d) =>
+  Object.values(DESTINOS).find((p) => p.rota === d.rota && p.menu);
 
 export default function Apontador() {
   const router = useRouter();
@@ -63,7 +69,8 @@ export default function Apontador() {
       if (caminhoRef.current === d.rota) {
         // mesma página, mas a parte pode não estar na tela (ex.: dentro de uma pergunta do
         // Estudar, a lista fica em /estudar sem "?p="): volta para a página e aponta
-        if (parteDaPagina && !visivel(d.alvo) && location.search) router.push(d.rota);
+        if (parteDaPagina && !visivel(d.alvo) && location.search)
+          router.push(d.rota);
         if (parteDaPagina) apontar(d);
         else window.scrollTo({ top: 0, behavior: "smooth" });
         return;
@@ -75,8 +82,12 @@ export default function Apontador() {
     const pedido = (e) => {
       const { destino, acao } = e.detail ?? {};
       if (destino === "tour") {
-        const pagina = document.querySelector("[data-tour-pagina]")?.dataset.tourPagina ?? "geral";
-        window.dispatchEvent(new CustomEvent("pensa:tour", { detail: { id: pagina } }));
+        const pagina =
+          document.querySelector("[data-tour-pagina]")?.dataset.tourPagina ??
+          "geral";
+        window.dispatchEvent(
+          new CustomEvent("pensa:tour", { detail: { id: pagina } }),
+        );
         return;
       }
       const d = DESTINOS[destino];
@@ -84,7 +95,12 @@ export default function Apontador() {
 
       // fica no topo de todas as páginas (botão Acessibilidade)
       if (!d.rota) {
-        if (acao === "abrir") window.dispatchEvent(new CustomEvent("pensa:acessibilidade", { detail: { abrir: true } }));
+        if (acao === "abrir")
+          window.dispatchEvent(
+            new CustomEvent("pensa:acessibilidade", {
+              detail: { abrir: true },
+            }),
+          );
         else apontar(d);
         return;
       }
@@ -97,11 +113,22 @@ export default function Apontador() {
         balao([
           {
             alvo: pagina.menu,
-            titulo: mesmaPagina ? `${d.nome} fica aqui no menu` : `${d.nome} fica no ${pagina.nome}`,
+            titulo: mesmaPagina
+              ? t("{nome} fica aqui no menu", { nome: t(d.nome) })
+              : t("{nome} fica no {pagina}", {
+                  nome: t(d.nome),
+                  pagina: t(pagina.nome),
+                }),
             texto: mesmaPagina
               ? "É só clicar ali. Quer que eu te leve?"
-              : `Primeiro abre o ${pagina.nome} aqui no menu. Quer que eu te leve e mostre?`,
-            acoes: [{ rotulo: "Me leva lá", aoClicar: () => levarAte(d) }, { rotulo: "Valeu, deixa" }],
+              : t(
+                  "Primeiro abre o {pagina} aqui no menu. Quer que eu te leve e mostre?",
+                  { pagina: t(pagina.nome) },
+                ),
+            acoes: [
+              { rotulo: "Me leva lá", aoClicar: () => levarAte(d) },
+              { rotulo: "Valeu, deixa" },
+            ],
           },
         ]);
       } else levarAte(d);

@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
+import { useT } from "./Idioma";
 
 // Botão "Voltar" das páginas internas.
 // Guarda no sessionStorage o caminho percorrido dentro do site (incluindo as etapas do
@@ -27,7 +28,9 @@ function gravarCaminho(caminho) {
 function paiDe(pathname, busca) {
   if (pathname === "/estudar" && busca) {
     const p = new URLSearchParams(busca);
-    return p.get("e") ? `/estudar?p=${encodeURIComponent(p.get("p") ?? "")}` : "/estudar";
+    return p.get("e")
+      ? `/estudar?p=${encodeURIComponent(p.get("p") ?? "")}`
+      : "/estudar";
   }
   return "/";
 }
@@ -47,6 +50,7 @@ export default function Voltar() {
     gravarCaminho(caminho);
   }, [endereco]);
 
+  const t = useT();
   if (pathname === "/") return null;
 
   function voltar() {
@@ -59,12 +63,18 @@ export default function Voltar() {
       type="button"
       className="voltar"
       onClick={voltar}
-      data-tip="Volta para a tela anterior"
+      data-tip={t("Volta para a tela anterior")}
       data-tip-lado="baixo"
       data-tip-alinha="esquerda"
     >
       {/* seta desenhada (a "←" de texto fica desalinhada conforme a fonte) */}
-      <svg className="voltar-seta" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <svg
+        className="voltar-seta"
+        viewBox="0 0 16 16"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      >
         <path
           d="M13 8H3.5M7.5 3.5 3 8l4.5 4.5"
           fill="none"
@@ -74,7 +84,7 @@ export default function Voltar() {
           strokeLinejoin="round"
         />
       </svg>
-      Voltar
+      {t("Voltar")}
     </button>
   );
 }

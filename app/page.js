@@ -1,12 +1,22 @@
 import Link from "next/link";
 import Robo from "@/components/Robo";
+import { tServidor } from "@/lib/i18n/servidor";
 import { APRESENTACAO } from "@/lib/links";
 import styles from "./inicio.module.css";
 
 const passos = [
-  ["Você tenta", "Antes de qualquer ajuda, escreva o que você acha. Errar aqui faz parte."],
-  ["A IA dá dicas", "Uma de cada vez, só o suficiente para destravar o próximo passo."],
-  ["Você resolve", "A resposta completa fica lacrada até o final. Na maioria das vezes, nem precisa abrir."],
+  [
+    "Você tenta",
+    "Antes de qualquer ajuda, escreva o que você acha. Errar aqui faz parte.",
+  ],
+  [
+    "A IA dá dicas",
+    "Uma de cada vez, só o suficiente para destravar o próximo passo.",
+  ],
+  [
+    "Você resolve",
+    "A resposta completa fica lacrada até o final. Na maioria das vezes, nem precisa abrir.",
+  ],
 ];
 
 const ferramentas = [
@@ -45,7 +55,10 @@ const etapasTrabalho = [
     "Escolha do problema",
     "Entre cinco problemas do dia a dia, a dependência da IA nos estudos foi o que mais apareceu na nossa rotina.",
   ],
-  ["Matriz CSD", "Separamos o que tínhamos de certeza, o que supúnhamos e o que ainda queríamos descobrir."],
+  [
+    "Matriz CSD",
+    "Separamos o que tínhamos de certeza, o que supúnhamos e o que ainda queríamos descobrir.",
+  ],
   [
     "Entrevistas",
     "Roteiro de oito perguntas abertas com estudantes de 15 a 25 anos que usam IA para estudar.",
@@ -56,29 +69,37 @@ const etapasTrabalho = [
   ],
 ];
 
-const grupo = ["Arthur", "Henrique Leal", "Henrique Miguel", "Nicolas", "Thiago W."];
+const grupo = [
+  "Arthur",
+  "Henrique Leal",
+  "Henrique Miguel",
+  "Nicolas",
+  "Thiago W.",
+];
 
-export default function Inicio() {
+export default async function Inicio() {
+  const t = await tServidor();
   return (
     <>
       {/* ---------- o que é ---------- */}
       <section className={styles.hero}>
         <div className={styles.texto}>
           <h1 className={styles.titulo}>
-            Pensa
+            {t("Pensa")}
             <br />
-            primeiro.
+            {t("primeiro.")}
           </h1>
           <p className={styles.sub}>
-            Uma IA de estudos que pede a sua tentativa antes de ajudar e libera as dicas aos poucos. A
-            resposta vem depois.
+            {t(
+              "Uma IA de estudos que pede a sua tentativa antes de ajudar e libera as dicas aos poucos. A resposta vem depois.",
+            )}
           </p>
           <div className="acoes">
             <Link href="/estudar" className="botao">
-              Começar a estudar
+              {t("Começar a estudar")}
             </Link>
             <a href="#trabalho" className="botao secundario">
-              Conhecer o trabalho
+              {t("Conhecer o trabalho")}
             </a>
           </div>
         </div>
@@ -86,31 +107,37 @@ export default function Inicio() {
       </section>
 
       {/* ---------- o problema ---------- */}
-      <section className={`${styles.bloco} ${styles.porque}`} aria-labelledby="problema">
+      <section
+        className={`${styles.bloco} ${styles.porque}`}
+        aria-labelledby="problema"
+      >
         <h2 id="problema" className={styles.citacao}>
-          Sete em cada dez alunos do ensino médio já usam IA nas pesquisas da escola. Só três em cada dez
-          aprenderam a usar.
+          {t(
+            "Sete em cada dez alunos do ensino médio já usam IA nas pesquisas da escola. Só três em cada dez aprenderam a usar.",
+          )}
         </h2>
         <div className={styles.explica}>
           <p>
-            Quando a IA entrega a resposta pronta, quem estuda pula a parte em que o aprendizado acontece. Os
-            pesquisadores chamam isso de descarregamento cognitivo: a ferramenta de apoio vira substituta do
-            pensamento.
+            {t(
+              "Quando a IA entrega a resposta pronta, quem estuda pula a parte em que o aprendizado acontece. Os pesquisadores chamam isso de descarregamento cognitivo: a ferramenta de apoio vira substituta do pensamento.",
+            )}
           </p>
-          <p>O Pensa Primeiro não proíbe a IA. Ele só muda a ordem.</p>
-          <p className={styles.fonte}>Fonte: TIC Educação 2024, Cetic.br (2025).</p>
+          <p>{t("O Pensa Primeiro não proíbe a IA. Ele só muda a ordem.")}</p>
+          <p className={styles.fonte}>
+            {t("Fonte: TIC Educação 2024, Cetic.br (2025).")}
+          </p>
         </div>
       </section>
 
       {/* ---------- como funciona ---------- */}
       <section className={styles.bloco} aria-labelledby="como-funciona">
-        <h2 id="como-funciona">Como funciona</h2>
+        <h2 id="como-funciona">{t("Como funciona")}</h2>
         <ol className={styles.trilha}>
           {passos.map(([titulo, texto], i) => (
             <li key={titulo}>
               <span className={styles.marco}>{i + 1}</span>
-              <h3>{titulo}</h3>
-              <p>{texto}</p>
+              <h3>{t(titulo)}</h3>
+              <p>{t(texto)}</p>
             </li>
           ))}
         </ol>
@@ -119,62 +146,84 @@ export default function Inicio() {
       {/* ---------- o que dá pra fazer ---------- */}
       <section className={styles.bloco} aria-labelledby="ferramentas">
         <div className={styles.cabecalho}>
-          <h2 id="ferramentas">O que dá para fazer aqui?</h2>
+          <h2 id="ferramentas">{t("O que dá para fazer aqui?")}</h2>
           <p className={styles.nota}>
-            É um protótipo: as dicas foram escritas pelo grupo para simular como a IA responderia.
+            {t(
+              "É um protótipo: as dicas foram escritas pelo grupo para simular como a IA responderia.",
+            )}
           </p>
         </div>
         <ul className={styles.ferramentas}>
           {ferramentas.map((f) => (
             <li key={f.nome}>
-              <h3>{f.nome}</h3>
-              <p>{f.texto}</p>
+              <h3>{t(f.nome)}</h3>
+              <p>{t(f.texto)}</p>
               <Link href={f.href} className={styles.link}>
-                {f.acao}
+                {t(f.acao)}
               </Link>
             </li>
           ))}
         </ul>
         <div className={styles.confira}>
-          <p className={styles.confiraLegenda}>Um exemplo do Confira a IA. A frase riscada é a errada:</p>
-          <ol className={styles.exemplo} aria-label="Exemplo de resposta com erro">
-            <li>No primeiro mês, 10% de R$&nbsp;1.000 dão R$&nbsp;100.</li>
-            <li className={styles.exemploErro}>No segundo mês, os juros são de novo R$&nbsp;100.</li>
-            <li>Então o total fica R$&nbsp;1.200.</li>
+          <p className={styles.confiraLegenda}>
+            {t("Um exemplo do Confira a IA. A frase riscada é a errada:")}
+          </p>
+          <ol
+            className={styles.exemplo}
+            aria-label={t("Exemplo de resposta com erro")}
+          >
+            <li>
+              {t("No primeiro mês, 10% de R$\u00a01.000 dão R$\u00a0100.")}
+            </li>
+            <li className={styles.exemploErro}>
+              {t("No segundo mês, os juros são de novo R$\u00a0100.")}
+            </li>
+            <li>{t("Então o total fica R$\u00a01.200.")}</li>
           </ol>
         </div>
       </section>
 
       {/* ---------- o trabalho ---------- */}
-      <section id="trabalho" className={styles.bloco} aria-labelledby="sobre-trabalho">
+      <section
+        id="trabalho"
+        className={styles.bloco}
+        aria-labelledby="sobre-trabalho"
+      >
         <div className={styles.cabecalho}>
-          <h2 id="sobre-trabalho">De onde veio este site?</h2>
+          <h2 id="sobre-trabalho">{t("De onde veio este site?")}</h2>
           <p className={styles.textoTrabalho}>
-            O Pensa Primeiro é o protótipo do trabalho <em>Desinteligência Humana</em>, da disciplina de
-            Interação Humano-Computador do curso de Engenharia de Software da Univille. A pergunta que guiou
-            tudo foi: o uso exagerado da IA está diminuindo a nossa capacidade de raciocinar, criar e lembrar?
+            {t("O Pensa Primeiro é o protótipo do trabalho")}{" "}
+            <em>Desinteligência Humana</em>
+            {t(
+              ", da disciplina de Interação Humano-Computador do curso de Engenharia de Software da Univille. A pergunta que guiou tudo foi: o uso exagerado da IA está diminuindo a nossa capacidade de raciocinar, criar e lembrar?",
+            )}
           </p>
         </div>
 
         <ol className={styles.percurso}>
           {etapasTrabalho.map(([titulo, texto]) => (
             <li key={titulo}>
-              <h3>{titulo}</h3>
-              <p>{texto}</p>
+              <h3>{t(titulo)}</h3>
+              <p>{t(texto)}</p>
             </li>
           ))}
         </ol>
 
         <div className={styles.rodapeTrabalho}>
           <p>
-            <strong>Grupo:</strong> {grupo.join(", ")}
+            <strong>{t("Grupo:")}</strong> {grupo.join(", ")}
           </p>
           <div className="acoes">
             <Link href="/sobre" className="botao secundario">
-              Ver a pesquisa completa
+              {t("Ver a pesquisa completa")}
             </Link>
-            <a href={APRESENTACAO} className="botao" target="_blank" rel="noopener">
-              Ver a apresentação ↗
+            <a
+              href={APRESENTACAO}
+              className="botao"
+              target="_blank"
+              rel="noopener"
+            >
+              {t("Ver a apresentação ↗")}
             </a>
           </div>
         </div>
@@ -182,9 +231,9 @@ export default function Inicio() {
 
       {/* ---------- fechamento ---------- */}
       <section className={styles.fechamento}>
-        <h2>Antes de perguntar para a IA, tente uma vez.</h2>
+        <h2>{t("Antes de perguntar para a IA, tente uma vez.")}</h2>
         <Link href="/estudar" className="botao">
-          Começar a estudar
+          {t("Começar a estudar")}
         </Link>
       </section>
     </>

@@ -14,13 +14,31 @@ export default function Medidor({ valor, className }) {
   const riscos = Array.from({ length: 11 }, (_, k) => {
     const [x1, y1] = ponto(k * 10, k % 5 ? 64 : 58);
     const [x2, y2] = ponto(k * 10, 72);
-    return <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} className={k % 5 ? "risco" : "risco maior"} />;
+    return (
+      <line
+        key={k}
+        x1={x1}
+        y1={y1}
+        x2={x2}
+        y2={y2}
+        className={k % 5 ? "risco" : "risco maior"}
+      />
+    );
   });
 
   return (
-    <svg className={`medidor ${className ?? ""}`} viewBox="0 0 220 128" aria-hidden="true">
+    <svg
+      className={`medidor ${className ?? ""}`}
+      viewBox="0 0 220 128"
+      aria-hidden="true"
+    >
       <path d={arco} className="trilho" />
-      <path d={arco} className="valor" pathLength="100" style={{ "--v": valor }} />
+      <path
+        d={arco}
+        className="valor"
+        pathLength="100"
+        style={{ "--v": valor }}
+      />
       {riscos}
       <line
         x1={CX}

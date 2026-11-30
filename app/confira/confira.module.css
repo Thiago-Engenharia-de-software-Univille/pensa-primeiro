@@ -61,7 +61,9 @@
   border: 1px solid var(--tinta);
   color: var(--tinta);
   font-weight: 600;
-  box-shadow: 0 0 0 2px var(--fundo), 0 0 0 4px var(--tinta);
+  box-shadow:
+    0 0 0 2px var(--fundo),
+    0 0 0 4px var(--tinta);
 }
 
 .placar .achou {
@@ -103,7 +105,7 @@
 }
 
 .perguntaAluno .quem {
-  color: #ffb3b3;
+  color: var(--sobre-tinta);
 }
 
 .respostaIA {
@@ -154,7 +156,7 @@
 
 .frase:not(:disabled):hover {
   border-color: var(--vermelho);
-  background: #fff;
+  background: var(--branco);
 }
 
 .frase:focus-visible {
@@ -341,4 +343,8 @@
 .ouvir {
   margin-top: 6px;
   color: var(--papel);
+}
+
+.voz {
+  margin: 4px 0 10px;
 }

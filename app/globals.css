@@ -8,6 +8,21 @@
   --vermelho: #ff4a4a;
   --vermelho-claro: #ffe1e1;
   --raio: 14px;
+  /* superfícies e estados (mudam no modo escuro) */
+  --branco: #ffffff; /* campos, balões, folha de resposta */
+  --pauta: #dfe3ea; /* linhas da folha */
+  --trilho: #d9d9d5; /* fundo do medidor */
+  --desativado: #b9b9b7;
+  --desativado-borda: #cfcfcd;
+  --desativado-texto: #f4f4f2;
+  --desativado-tinta: #a5a5a3;
+  --codigo: #1e1e1e;
+  --sobre-tinta: #ffb3b3; /* rótulo em cima de fundo escuro */
+  --serie-1: #a3231b; /* painel: escala de um tom só (mais autonomia → menos) */
+  --serie-2: #ff4a4a;
+  --serie-3: #ffb1aa;
+  --sombra: rgba(0, 0, 0, 0.16);
+  color-scheme: light;
 }
 
 * {
@@ -52,7 +67,6 @@ a {
   font-size: 1.25rem;
   text-decoration: none;
 }
-
 
 .topo {
   flex-wrap: wrap;
@@ -141,21 +155,82 @@ main {
 
 /* ---------- robô (mesmo traço da apresentação) ---------- */
 
-.robo { overflow: visible; }
-.robo .contorno { fill: none; stroke: var(--tinta); stroke-width: 27; stroke-linecap: round; stroke-linejoin: round; }
-.robo .miolo { fill: none; stroke: #fff; stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; }
-.robo .miolo.cinza { stroke: #bdbdbd; }
-.robo .peca { fill: #fff; stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; }
-.robo .traco { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linecap: round; }
-.robo .traco.fino { stroke-width: 6; stroke: #9a9a9a; }
-.robo .luz { fill: var(--vermelho); stroke: var(--tinta); stroke-width: 5; }
-.robo .olho { fill: #fff; }
-.robo .traco-rosto { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.robo .boca-aberta { fill: #fff; }
-.robo .lacre { fill: var(--vermelho); stroke: var(--tinta); stroke-width: 4; }
-.robo .lacre-texto { fill: #fff; font: 600 15px var(--grotesca), system-ui, sans-serif; }
-.robo .fala-texto { fill: var(--tinta); font: 600 18px var(--grotesca), system-ui, sans-serif; }
-.robo .antena { animation: sinal 3.2s infinite; }
+.robo {
+  overflow: visible;
+}
+.robo .contorno {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 27;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.robo .miolo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.robo .miolo.cinza {
+  stroke: #bdbdbd;
+}
+.robo .peca {
+  fill: #fff;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.robo .traco {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.robo .traco.fino {
+  stroke-width: 6;
+  stroke: #9a9a9a;
+}
+.robo .luz {
+  fill: var(--vermelho);
+  stroke: var(--tinta);
+  stroke-width: 5;
+}
+.robo .olho {
+  fill: #fff;
+}
+.robo .traco-rosto {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.robo .boca-aberta {
+  fill: #fff;
+}
+.robo .lacre {
+  fill: var(--vermelho);
+  stroke: var(--tinta);
+  stroke-width: 4;
+}
+.robo .lacre-texto {
+  fill: #fff;
+  font:
+    600 15px var(--grotesca),
+    system-ui,
+    sans-serif;
+}
+.robo .fala-texto {
+  fill: var(--tinta);
+  font:
+    600 18px var(--grotesca),
+    system-ui,
+    sans-serif;
+}
+.robo .antena {
+  animation: sinal 3.2s infinite;
+}
 
 /* olhos e cabeça seguem o mouse (variáveis definidas em components/Robo.js) */
 .robo .olhos {
@@ -174,7 +249,10 @@ main {
   transform: translateX(var(--cabeca-x, 0px)) rotate(var(--cabeca, 0deg));
 }
 
-.robo .sombra { fill: var(--tinta); opacity: 0.08; }
+.robo .sombra {
+  fill: var(--tinta);
+  opacity: 0.08;
+}
 
 /* o corpo se inclina para longe do mouse */
 .robo .inclina {
@@ -190,19 +268,34 @@ main {
   transform-box: view-box;
   transform-origin: 182px 430px;
 }
-.robo .pulo.pulando { animation: pulo 0.55s cubic-bezier(0.3, 0, 0.4, 1); }
+.robo .pulo.pulando {
+  animation: pulo 0.55s cubic-bezier(0.3, 0, 0.4, 1);
+}
 
 @keyframes pulo {
-  0% { transform: none; }
-  18% { transform: scale(1.05, 0.93); }
-  50% { transform: translateY(-36px) scale(0.97, 1.04); }
-  82% { transform: translateY(0) scale(1.04, 0.96); }
-  100% { transform: none; }
+  0% {
+    transform: none;
+  }
+  18% {
+    transform: scale(1.05, 0.93);
+  }
+  50% {
+    transform: translateY(-36px) scale(0.97, 1.04);
+  }
+  82% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 /* ---------- expressões (data-expressao definido em components/Robo.js) ---------- */
 
-.robo .exp { opacity: 0; transition: opacity 0.15s; }
+.robo .exp {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
 .robo[data-expressao="neutro"] .exp.neutro,
 .robo[data-expressao="preocupado"] .exp.preocupado,
 .robo[data-expressao="bravo"] .exp.bravo,
@@ -211,34 +304,71 @@ main {
 .robo[data-expressao="feliz"] .exp.feliz,
 .robo[data-expressao="sonolento"] .exp.sonolento,
 .robo[data-expressao="tonto"] .exp.tonto,
-.robo[data-expressao="girando"] .exp.girando { opacity: 1; }
+.robo[data-expressao="girando"] .exp.girando {
+  opacity: 1;
+}
 
 /* fugindo: antena em alerta */
-.robo.fugindo .antena { animation: alerta 0.5s infinite; }
-.robo[data-expressao="bravo"] .antena { animation: alerta 0.25s infinite; }
+.robo.fugindo .antena {
+  animation: alerta 0.5s infinite;
+}
+.robo[data-expressao="bravo"] .antena {
+  animation: alerta 0.25s infinite;
+}
 
 /* feliz: antena pisca contente */
-.robo[data-expressao="feliz"] .antena { animation: alerta 0.35s 3; }
+.robo[data-expressao="feliz"] .antena {
+  animation: alerta 0.35s 3;
+}
 
 /* sonolento: antena apagada e os "z" subindo */
-.robo[data-expressao="sonolento"] .antena { animation: none; fill: #fff; }
-.robo .zz text { fill: var(--tinta-suave); font: 600 20px var(--grotesca), system-ui, sans-serif; }
-.robo[data-expressao="sonolento"] .zz text { animation: zz 2.4s ease-in-out infinite; }
-.robo .zz text:nth-child(2) { animation-delay: 0.4s; }
-.robo .zz text:nth-child(3) { animation-delay: 0.8s; }
+.robo[data-expressao="sonolento"] .antena {
+  animation: none;
+  fill: #fff;
+}
+.robo .zz text {
+  fill: var(--tinta-suave);
+  font:
+    600 20px var(--grotesca),
+    system-ui,
+    sans-serif;
+}
+.robo[data-expressao="sonolento"] .zz text {
+  animation: zz 2.4s ease-in-out infinite;
+}
+.robo .zz text:nth-child(2) {
+  animation-delay: 0.4s;
+}
+.robo .zz text:nth-child(3) {
+  animation-delay: 0.8s;
+}
 
 @keyframes zz {
-  0% { opacity: 0; transform: translateY(8px); }
-  40% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-10px); }
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
 }
 
 /* tonto: a cabeça cambaleia */
-.robo[data-expressao="tonto"] .cabeca { animation: tonto 0.5s ease-in-out 3; }
+.robo[data-expressao="tonto"] .cabeca {
+  animation: tonto 0.5s ease-in-out 3;
+}
 
 @keyframes tonto {
-  25% { transform: rotate(-9deg); }
-  75% { transform: rotate(9deg); }
+  25% {
+    transform: rotate(-9deg);
+  }
+  75% {
+    transform: rotate(9deg);
+  }
 }
 
 .robo .fala {
@@ -248,31 +378,57 @@ main {
 }
 
 @keyframes fala-entra {
-  from { opacity: 0; transform: scale(0.5); }
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 
 @keyframes piscar {
-  0%, 92%, 100% { transform: scaleY(1); }
-  96% { transform: scaleY(0.1); }
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
 }
 
 @keyframes sinal {
-  0%, 70%, 100% { fill: var(--vermelho); }
-  80% { fill: #fff; }
+  0%,
+  70%,
+  100% {
+    fill: var(--vermelho);
+  }
+  80% {
+    fill: #fff;
+  }
 }
 
 @keyframes alerta {
-  50% { fill: #fff; }
+  50% {
+    fill: #fff;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .robo * { animation: none !important; transition: none !important; }
+  .robo * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* ---------- medidor (igual ao da apresentação) ---------- */
 
-.medidor { overflow: visible; }
-.medidor .trilho { fill: none; stroke: #d9d9d5; stroke-width: 16; }
+.medidor {
+  overflow: visible;
+}
+.medidor .trilho {
+  fill: none;
+  stroke: var(--trilho);
+  stroke-width: 16;
+}
 .medidor .valor {
   fill: none;
   stroke: var(--vermelho);
@@ -280,8 +436,13 @@ main {
   stroke-dasharray: var(--v) 100;
   transition: stroke-dasharray 0.8s ease;
 }
-.medidor .risco { stroke: var(--tinta); stroke-width: 2.5; }
-.medidor .risco.maior { stroke-width: 4; }
+.medidor .risco {
+  stroke: var(--tinta);
+  stroke-width: 2.5;
+}
+.medidor .risco.maior {
+  stroke-width: 4;
+}
 .medidor .ponteiro {
   stroke: var(--tinta);
   stroke-width: 6;
@@ -290,8 +451,14 @@ main {
   transform: rotate(var(--ang));
   transition: transform 0.8s ease;
 }
-.medidor .eixo { fill: #fff; stroke: var(--tinta); stroke-width: 5; }
-.medidor .eixo-miolo { fill: var(--tinta); }
+.medidor .eixo {
+  fill: var(--branco);
+  stroke: var(--tinta);
+  stroke-width: 5;
+}
+.medidor .eixo-miolo {
+  fill: var(--tinta);
+}
 
 /* ---------- trilha de etapas ---------- */
 
@@ -422,20 +589,20 @@ main {
 /* desativado com cores mais claras, não com opacity: senão o tooltip (::after) também ficaria apagado */
 .botao:disabled {
   cursor: not-allowed;
-  background: #b9b9b7;
-  border-color: #b9b9b7;
-  color: #f4f4f2;
+  background: var(--desativado);
+  border-color: var(--desativado);
+  color: var(--desativado-texto);
 }
 
 .botao.secundario:disabled {
   background: transparent;
-  border-color: #cfcfcd;
-  color: #a5a5a3;
+  border-color: var(--desativado-borda);
+  color: var(--desativado-tinta);
 }
 
 .botao.discreto:disabled {
   background: none;
-  color: #a5a5a3;
+  color: var(--desativado-tinta);
 }
 
 .botao.secundario {
@@ -469,7 +636,7 @@ textarea {
   padding: 14px;
   border: 1px solid var(--linha);
   border-radius: 10px;
-  background: #fff;
+  background: var(--branco);
   font: inherit;
   resize: vertical;
 }
@@ -565,7 +732,9 @@ textarea {
 }
 
 @keyframes pane {
-  50% { fill: #fff; }
+  50% {
+    fill: #fff;
+  }
 }
 
 .robo .fumaca circle {
@@ -576,13 +745,25 @@ textarea {
   animation: fumaca 1.6s ease-out infinite;
 }
 
-.robo .fumaca circle:nth-child(2) { animation-delay: 0.4s; }
-.robo .fumaca circle:nth-child(3) { animation-delay: 0.8s; }
-.robo .fumaca circle:nth-child(4) { animation-delay: 1.2s; }
+.robo .fumaca circle:nth-child(2) {
+  animation-delay: 0.4s;
+}
+.robo .fumaca circle:nth-child(3) {
+  animation-delay: 0.8s;
+}
+.robo .fumaca circle:nth-child(4) {
+  animation-delay: 1.2s;
+}
 
 @keyframes fumaca {
-  0% { opacity: 0.85; transform: translate(0, 0) scale(0.7); }
-  100% { opacity: 0; transform: translate(-22px, -70px) scale(2.1); }
+  0% {
+    opacity: 0.85;
+    transform: translate(0, 0) scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-22px, -70px) scale(2.1);
+  }
 }
 
 .robo .faiscas path {
@@ -594,16 +775,30 @@ textarea {
   animation: faisca 0.5s steps(1) infinite;
 }
 
-.robo .faiscas path:nth-child(2) { animation-delay: 0.17s; stroke: var(--vermelho); }
-.robo .faiscas path:nth-child(3) { animation-delay: 0.33s; }
+.robo .faiscas path:nth-child(2) {
+  animation-delay: 0.17s;
+  stroke: var(--vermelho);
+}
+.robo .faiscas path:nth-child(3) {
+  animation-delay: 0.33s;
+}
 
 @keyframes faisca {
-  0%, 60% { opacity: 1; }
-  61%, 100% { opacity: 0; }
+  0%,
+  60% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    opacity: 0;
+  }
 }
 
 /* com o robozinho trabalhando, a fumaça diminui */
-.robo.quebra-conserto .fumaca { opacity: 0.5; transition: opacity 1s; }
+.robo.quebra-conserto .fumaca {
+  opacity: 0.5;
+  transition: opacity 1s;
+}
 
 /* robozinho: entra pela direita, a chave gira, depois sai */
 .robo .mini {
@@ -616,15 +811,31 @@ textarea {
 }
 
 @keyframes mini-entra {
-  from { transform: translateX(170px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from {
+    transform: translateX(170px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 
 @keyframes mini-sai {
-  0% { transform: none; }
-  20% { transform: translateY(-10px); } /* pulinho de comemoração */
-  40% { transform: none; opacity: 1; }
-  100% { transform: translateX(190px); opacity: 0; }
+  0% {
+    transform: none;
+  }
+  20% {
+    transform: translateY(-10px);
+  } /* pulinho de comemoração */
+  40% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(190px);
+    opacity: 0;
+  }
 }
 
 .robo .mini-corpo {
@@ -634,7 +845,9 @@ textarea {
 }
 
 @keyframes sacode {
-  to { transform: rotate(2deg); }
+  to {
+    transform: rotate(2deg);
+  }
 }
 
 .robo .chave {
@@ -644,8 +857,12 @@ textarea {
 }
 
 @keyframes aperta {
-  from { transform: rotate(-8deg); }
-  to { transform: rotate(14deg); }
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
 }
 
 .robo.quebra-consertado .chave,
@@ -653,11 +870,17 @@ textarea {
   animation: none;
 }
 
-.robo .mini-texto { font-size: 15px; }
+.robo .mini-texto {
+  font-size: 15px;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .robo .fumaca circle { opacity: 0.5; }
-  .robo .faiscas path { opacity: 1; }
+  .robo .fumaca circle {
+    opacity: 0.5;
+  }
+  .robo .faiscas path {
+    opacity: 1;
+  }
 }
 
 /* ---------- tooltips do site ----------
@@ -682,7 +905,10 @@ textarea {
   border-radius: 8px;
   background: var(--tinta);
   color: var(--papel);
-  font: 500 0.8rem/1.4 var(--grotesca), system-ui, sans-serif;
+  font:
+    500 0.8rem/1.4 var(--grotesca),
+    system-ui,
+    sans-serif;
   letter-spacing: 0;
   text-align: left;
   text-decoration: none;
@@ -690,7 +916,9 @@ textarea {
   white-space: normal;
   opacity: 0;
   transform: translate(-50%, 4px);
-  transition: opacity 0.12s, transform 0.12s;
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
   pointer-events: none;
 }
 
@@ -742,20 +970,20 @@ textarea {
 
 /* botão desativado não reage ao mouse (as regras de :hover vêm antes e têm o mesmo peso) */
 .botao:disabled:hover {
-  background: #b9b9b7;
-  border-color: #b9b9b7;
-  color: #f4f4f2;
+  background: var(--desativado);
+  border-color: var(--desativado);
+  color: var(--desativado-texto);
 }
 
 .botao.secundario:disabled:hover {
   background: transparent;
-  border-color: #cfcfcd;
-  color: #a5a5a3;
+  border-color: var(--desativado-borda);
+  color: var(--desativado-tinta);
 }
 
 .botao.discreto:disabled:hover {
   background: none;
-  color: #a5a5a3;
+  color: var(--desativado-tinta);
 }
 
 /* tonto de tanto o mouse girar em volta: olhos em espiral rodando e cabeça cambaleando */
@@ -774,7 +1002,9 @@ textarea {
 }
 
 @keyframes espiral {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .robo[data-expressao="girando"] .cabeca {
@@ -791,25 +1021,48 @@ textarea {
 }
 
 @keyframes danca {
-  from { transform: rotate(-6deg) translateY(0); }
-  to { transform: rotate(6deg) translateY(-8px); }
+  from {
+    transform: rotate(-6deg) translateY(0);
+  }
+  to {
+    transform: rotate(6deg) translateY(-8px);
+  }
 }
 
 .robo .notas text {
   fill: var(--vermelho);
-  font: 700 30px var(--grotesca), system-ui, sans-serif;
+  font:
+    700 30px var(--grotesca),
+    system-ui,
+    sans-serif;
   opacity: 0;
   animation: nota 1.2s ease-out infinite;
 }
 
-.robo .notas text:nth-child(2) { animation-delay: 0.3s; fill: var(--tinta); }
-.robo .notas text:nth-child(3) { animation-delay: 0.6s; fill: var(--tinta); }
-.robo .notas text:nth-child(4) { animation-delay: 0.9s; }
+.robo .notas text:nth-child(2) {
+  animation-delay: 0.3s;
+  fill: var(--tinta);
+}
+.robo .notas text:nth-child(3) {
+  animation-delay: 0.6s;
+  fill: var(--tinta);
+}
+.robo .notas text:nth-child(4) {
+  animation-delay: 0.9s;
+}
 
 @keyframes nota {
-  0% { opacity: 0; transform: translateY(10px); }
-  30% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-30px); }
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
 }
 
 /* ---------- dança do código Konami (bem animada) ---------- */
@@ -820,15 +1073,33 @@ textarea {
 }
 
 @keyframes danca-corpo {
-  0% { transform: none; }
-  12% { transform: translate(-10px, -16px) rotate(-8deg); }
-  25% { transform: translate(-14px, 0) rotate(-3deg) scale(1.05, 0.95); }
-  37% { transform: translate(-4px, -22px) rotate(2deg) scale(0.97, 1.04); }
-  50% { transform: translate(0, 0) scale(1.06, 0.94); }
-  62% { transform: translate(10px, -16px) rotate(8deg); }
-  75% { transform: translate(14px, 0) rotate(3deg) scale(1.05, 0.95); }
-  87% { transform: translate(4px, -22px) rotate(-2deg) scale(0.97, 1.04); }
-  100% { transform: none; }
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translate(-10px, -16px) rotate(-8deg);
+  }
+  25% {
+    transform: translate(-14px, 0) rotate(-3deg) scale(1.05, 0.95);
+  }
+  37% {
+    transform: translate(-4px, -22px) rotate(2deg) scale(0.97, 1.04);
+  }
+  50% {
+    transform: translate(0, 0) scale(1.06, 0.94);
+  }
+  62% {
+    transform: translate(10px, -16px) rotate(8deg);
+  }
+  75% {
+    transform: translate(14px, 0) rotate(3deg) scale(1.05, 0.95);
+  }
+  87% {
+    transform: translate(4px, -22px) rotate(-2deg) scale(0.97, 1.04);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 .robo.dancando .cabeca {
@@ -836,8 +1107,12 @@ textarea {
 }
 
 @keyframes danca-cabeca {
-  from { transform: rotate(-12deg) translateY(0); }
-  to { transform: rotate(12deg) translateY(-5px); }
+  from {
+    transform: rotate(-12deg) translateY(0);
+  }
+  to {
+    transform: rotate(12deg) translateY(-5px);
+  }
 }
 
 .robo .perna-esq,
@@ -846,9 +1121,15 @@ textarea {
   transform-box: view-box;
 }
 
-.robo .perna-esq { transform-origin: 158px 322px; }
-.robo .perna-dir { transform-origin: 206px 322px; }
-.robo .braco-tras { transform-origin: 132px 228px; }
+.robo .perna-esq {
+  transform-origin: 158px 322px;
+}
+.robo .perna-dir {
+  transform-origin: 206px 322px;
+}
+.robo .braco-tras {
+  transform-origin: 132px 228px;
+}
 
 .robo.dancando .perna-esq {
   animation: chute-esq 0.4s ease-in-out infinite alternate;
@@ -859,13 +1140,21 @@ textarea {
 }
 
 @keyframes chute-esq {
-  from { transform: none; }
-  to { transform: rotate(16deg) translateY(-6px); }
+  from {
+    transform: none;
+  }
+  to {
+    transform: rotate(16deg) translateY(-6px);
+  }
 }
 
 @keyframes chute-dir {
-  from { transform: none; }
-  to { transform: rotate(-16deg) translateY(-6px); }
+  from {
+    transform: none;
+  }
+  to {
+    transform: rotate(-16deg) translateY(-6px);
+  }
 }
 
 /* braço de trás: aceno para FORA do corpo (ângulo positivo leva a mão para a esquerda
@@ -875,8 +1164,13 @@ textarea {
 }
 
 @keyframes aceno-tras {
-  0%, 100% { transform: rotate(4deg); }
-  50% { transform: rotate(62deg); }
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(62deg);
+  }
 }
 
 .robo .mao-tras {
@@ -890,8 +1184,13 @@ textarea {
 }
 
 @keyframes pulso-tras {
-  0%, 100% { transform: rotate(-18deg); }
-  50% { transform: rotate(28deg); }
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
 }
 
 /* antena de discoteca */
@@ -900,10 +1199,18 @@ textarea {
 }
 
 @keyframes disco {
-  0% { fill: var(--vermelho); }
-  25% { fill: #ffb800; }
-  50% { fill: #fff; }
-  75% { fill: #4ab3ff; }
+  0% {
+    fill: var(--vermelho);
+  }
+  25% {
+    fill: #ffb800;
+  }
+  50% {
+    fill: #fff;
+  }
+  75% {
+    fill: #4ab3ff;
+  }
 }
 
 .robo.dancando .sombra {
@@ -913,14 +1220,22 @@ textarea {
 }
 
 @keyframes sombra-danca {
-  from { transform: scaleX(1); }
-  to { transform: scaleX(0.75); opacity: 0.05; }
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.75);
+    opacity: 0.05;
+  }
 }
 
 /* notinhas: várias, em cores diferentes, subindo e balançando */
 .robo .notas text {
   fill: var(--vermelho);
-  font: 700 30px var(--grotesca), system-ui, sans-serif;
+  font:
+    700 30px var(--grotesca),
+    system-ui,
+    sans-serif;
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
@@ -928,14 +1243,30 @@ textarea {
   animation-delay: var(--atraso, 0s);
 }
 
-.robo .notas text:nth-child(even) { fill: var(--tinta); }
-.robo .notas text:nth-child(3n) { fill: #ffb800; }
+.robo .notas text:nth-child(even) {
+  fill: var(--tinta);
+}
+.robo .notas text:nth-child(3n) {
+  fill: #ffb800;
+}
 
 @keyframes nota {
-  0% { opacity: 0; transform: translate(0, 12px) rotate(0) scale(0.6); }
-  25% { opacity: 1; transform: translate(-6px, 0) rotate(-12deg) scale(1); }
-  60% { opacity: 1; transform: translate(6px, -18px) rotate(12deg) scale(1.1); }
-  100% { opacity: 0; transform: translate(0, -40px) rotate(0) scale(0.9); }
+  0% {
+    opacity: 0;
+    transform: translate(0, 12px) rotate(0) scale(0.6);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-6px, 0) rotate(-12deg) scale(1);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(6px, -18px) rotate(12deg) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -40px) rotate(0) scale(0.9);
+  }
 }
 
 /* os dois robozinhos de manutenção dançando */
@@ -948,8 +1279,12 @@ textarea {
 }
 
 @keyframes mini-danca {
-  from { transform: translateY(0) rotate(-10deg); }
-  to { transform: translateY(-18px) rotate(10deg); }
+  from {
+    transform: translateY(0) rotate(-10deg);
+  }
+  to {
+    transform: translateY(-18px) rotate(10deg);
+  }
 }
 
 .robo .dancarino .chave {
@@ -957,8 +1292,12 @@ textarea {
 }
 
 @keyframes chave-danca {
-  from { transform: rotate(-35deg); }
-  to { transform: rotate(25deg); }
+  from {
+    transform: rotate(-35deg);
+  }
+  to {
+    transform: rotate(25deg);
+  }
 }
 
 .robo .dancarino .luz {
@@ -1076,7 +1415,10 @@ main:focus {
   z-index: 60;
   display: grid;
   gap: 14px;
-  grid-template-columns: minmax(0, 1fr); /* nada (a lista de vozes) alarga o painel */
+  grid-template-columns: minmax(
+    0,
+    1fr
+  ); /* nada (a lista de vozes) alarga o painel */
   width: min(380px, calc(100vw - 32px));
   max-height: calc(100vh - 110px);
   overflow: auto;
@@ -1168,12 +1510,12 @@ main:focus {
 }
 
 .interruptor:disabled {
-  border-color: #b9b9b7;
+  border-color: var(--desativado);
   cursor: not-allowed;
 }
 
 .interruptor:disabled .interruptor-bolinha {
-  background: #b9b9b7;
+  background: var(--desativado);
 }
 
 .a11y-tamanhos {
@@ -1236,7 +1578,7 @@ main:focus {
   border: 1px solid var(--linha);
   border-bottom-width: 2px;
   border-radius: 6px;
-  background: #fff;
+  background: var(--branco);
 }
 
 .a11y-rodape {
@@ -1285,7 +1627,9 @@ main:focus {
 }
 
 @keyframes pulso-voz {
-  50% { transform: scale(1.18); }
+  50% {
+    transform: scale(1.18);
+  }
 }
 
 .ditado {
@@ -1317,8 +1661,8 @@ main:focus {
   max-width: min(420px, calc(100vw - 32px));
   padding: 10px 12px 10px 16px;
   border-radius: 16px;
-  background: var(--tinta);
-  color: var(--papel);
+  background: #1e1e1e; /* sempre escuro, nos dois temas: os textos de dentro são claros */
+  color: #fbfbfa;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
   font-size: 0.88rem;
 }
@@ -1337,8 +1681,12 @@ main:focus {
 }
 
 @keyframes ouvindo {
-  0% { box-shadow: 0 0 0 0 rgba(255, 74, 74, 0.7); }
-  100% { box-shadow: 0 0 0 10px rgba(255, 74, 74, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 74, 74, 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(255, 74, 74, 0);
+  }
 }
 
 .voz-textos {
@@ -1407,7 +1755,11 @@ main:focus {
   outline: 3px solid var(--vermelho);
   box-shadow: 0 0 0 9999px rgba(20, 20, 20, 0.55);
   pointer-events: none;
-  transition: left 0.3s, top 0.3s, width 0.3s, height 0.3s;
+  transition:
+    left 0.3s,
+    top 0.3s,
+    width 0.3s,
+    height 0.3s;
 }
 
 .tour-balao {
@@ -1456,8 +1808,14 @@ main:focus {
 }
 
 @keyframes balao-entra {
-  from { opacity: 0; scale: 0.92; }
-  to { opacity: 1; scale: 1; }
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
 }
 
 .tour-guia {
@@ -1547,10 +1905,26 @@ main:focus {
 }
 
 /* o Parafuso: mesmo desenho do robozinho da manutenção */
-.guia .g-peca { fill: #fff; stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; }
-.guia .g-traco { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linecap: round; }
-.guia .g-luz { fill: var(--vermelho); stroke: var(--tinta); stroke-width: 5; }
-.guia .g-olho { fill: #fff; }
+.guia .g-peca {
+  fill: #fff;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.guia .g-traco {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.guia .g-luz {
+  fill: var(--vermelho);
+  stroke: var(--tinta);
+  stroke-width: 5;
+}
+.guia .g-olho {
+  fill: #fff;
+}
 
 .guia .guia-corpo {
   transform-box: view-box;
@@ -1559,9 +1933,15 @@ main:focus {
 }
 
 @keyframes guia-pula {
-  0% { transform: translateY(14px) scale(0.9); }
-  60% { transform: translateY(-6px); }
-  100% { transform: none; }
+  0% {
+    transform: translateY(14px) scale(0.9);
+  }
+  60% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: none;
+  }
 }
 
 /* falando: acena com a chave inglesa */
@@ -1572,8 +1952,12 @@ main:focus {
 }
 
 @keyframes guia-acena {
-  from { transform: rotate(-6deg); }
-  to { transform: rotate(22deg); }
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
 }
 
 .guia .g-luz {
@@ -1581,12 +1965,18 @@ main:focus {
 }
 
 .guia-preocupado .guia-corpo {
-  animation: guia-pula 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both, guia-treme 0.25s 0.6s ease-in-out 4 alternate;
+  animation:
+    guia-pula 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both,
+    guia-treme 0.25s 0.6s ease-in-out 4 alternate;
 }
 
 @keyframes guia-treme {
-  from { transform: translateX(-2px); }
-  to { transform: translateX(2px); }
+  from {
+    transform: translateX(-2px);
+  }
+  to {
+    transform: translateX(2px);
+  }
 }
 
 .guia-comemorando .guia-corpo {
@@ -1594,8 +1984,12 @@ main:focus {
 }
 
 @keyframes guia-comemora {
-  from { transform: translateY(0) rotate(-3deg); }
-  to { transform: translateY(-8px) rotate(3deg); }
+  from {
+    transform: translateY(0) rotate(-3deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(3deg);
+  }
 }
 
 .guia-comemorando .guia-chave {
@@ -1686,7 +2080,22 @@ html:has(.voz-status) .rodape {
 }
 
 /* fundo só nos trechos de texto (em botão escuro, o fundo claro apagaria as letras) */
-:where(p, li, h1, h2, h3, h4, dt, dd, td, th, blockquote, figcaption, label, pre).lendo-agora {
+:where(
+  p,
+  li,
+  h1,
+  h2,
+  h3,
+  h4,
+  dt,
+  dd,
+  td,
+  th,
+  blockquote,
+  figcaption,
+  label,
+  pre
+).lendo-agora {
   border-radius: 6px;
   background-color: color-mix(in srgb, var(--vermelho-claro) 60%, transparent);
 }
@@ -1856,10 +2265,15 @@ html:has(.voz-status) .rodape {
   border-radius: 50%;
   background: var(--tinta);
   color: var(--papel);
-  font: 600 1.6rem/1 var(--serifa), Georgia, serif;
+  font:
+    600 1.6rem/1 var(--serifa),
+    Georgia,
+    serif;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
   cursor: pointer;
-  transition: transform 0.15s, background 0.15s;
+  transition:
+    transform 0.15s,
+    background 0.15s;
 }
 
 .ajuda-botao:hover {
@@ -1940,7 +2354,7 @@ html:has(.voz-status) .rodape {
 .ajuda-msg.dele p {
   border: 1px solid var(--linha);
   border-bottom-left-radius: 4px;
-  background: #fff;
+  background: var(--branco);
 }
 
 .ajuda-msg.minha {
@@ -1992,12 +2406,23 @@ html:has(.voz-status) .rodape {
   animation: pensando 1s ease-in-out infinite;
 }
 
-.ajuda-pensando span:nth-child(2) { animation-delay: 0.15s; }
-.ajuda-pensando span:nth-child(3) { animation-delay: 0.3s; }
+.ajuda-pensando span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.ajuda-pensando span:nth-child(3) {
+  animation-delay: 0.3s;
+}
 
 @keyframes pensando {
-  0%, 100% { opacity: 0.3; transform: translateY(0); }
-  50% { opacity: 1; transform: translateY(-3px); }
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
 }
 
 .ajuda-form {
@@ -2013,7 +2438,7 @@ html:has(.voz-status) .rodape {
   padding: 10px 14px;
   border: 1px solid var(--linha);
   border-radius: 999px;
-  background: #fff;
+  background: var(--branco);
   color: var(--tinta);
   font: inherit;
   font-size: 0.92rem;
@@ -2037,7 +2462,7 @@ html:has(.voz-status) .rodape {
 }
 
 .ajuda-enviar:disabled {
-  background: #b9b9b7;
+  background: var(--desativado);
   cursor: not-allowed;
 }
 
@@ -2075,4 +2500,127 @@ html:has(.voz-status) .rodape {
   .ajuda-pensando span {
     animation: none;
   }
+}
+
+/* =====================================================================
+   Modo escuro: segue o sistema (padrão) ou a escolha do painel (data-tema)
+   ===================================================================== */
+html[data-tema="escuro"] {
+  --fundo: #151515;
+  --papel: #1f1f1f;
+  --tinta: #ececea;
+  --tinta-suave: #a9a9a6;
+  --linha: #3a3a3a;
+  --vermelho: #ff5c5c;
+  --vermelho-claro: #4a2222;
+  --branco: #262626;
+  --pauta: #34363a;
+  --trilho: #3a3a3a;
+  --desativado: #444444;
+  --desativado-borda: #444444;
+  --desativado-texto: #8f8f8f;
+  --desativado-tinta: #7a7a7a;
+  --codigo: #0e0e0e;
+  --sobre-tinta: #b3261e;
+  /* no escuro, o tom mais claro é o que mais aparece: a escala inverte */
+  --serie-1: #ffb1aa;
+  --serie-2: #ff5c5c;
+  --serie-3: #a3231b;
+  --sombra: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-tema="claro"]) {
+    --fundo: #151515;
+    --papel: #1f1f1f;
+    --tinta: #ececea;
+    --tinta-suave: #a9a9a6;
+    --linha: #3a3a3a;
+    --vermelho: #ff5c5c;
+    --vermelho-claro: #4a2222;
+    --branco: #262626;
+    --pauta: #34363a;
+    --trilho: #3a3a3a;
+    --desativado: #444444;
+    --desativado-borda: #444444;
+    --desativado-texto: #8f8f8f;
+    --desativado-tinta: #7a7a7a;
+    --codigo: #0e0e0e;
+    --sobre-tinta: #b3261e;
+    --serie-1: #ffb1aa;
+    --serie-2: #ff5c5c;
+    --serie-3: #a3231b;
+    --sombra: rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+
+/* alto contraste no escuro: preto e branco puros */
+html[data-contraste][data-tema="escuro"] {
+  --fundo: #000000;
+  --papel: #000000;
+  --branco: #0a0a0a;
+  --tinta: #ffffff;
+  --tinta-suave: #e6e6e6;
+  --linha: #9a9a9a;
+  --vermelho: #ff6b6b;
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-contraste]:not([data-tema="claro"]) {
+    --fundo: #000000;
+    --papel: #000000;
+    --branco: #0a0a0a;
+    --tinta: #ffffff;
+    --tinta-suave: #e6e6e6;
+    --linha: #9a9a9a;
+    --vermelho: #ff6b6b;
+  }
+}
+
+/* o robô, o Parafuso e o logo não mudam de cor em nenhum tema (o desenho é o mesmo) */
+.robo,
+.guia,
+.marca svg {
+  --tinta: #1e1e1e;
+  --papel: #fbfbfa;
+  --vermelho: #ff4a4a;
+}
+
+.tour-pular-pergunta {
+  flex-basis: 100%;
+  font-weight: 500;
+}
+
+/* ---------- PT | EN ---------- */
+.troca-idioma {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: var(--papel);
+}
+
+.troca-idioma button {
+  min-width: 34px;
+  padding: 4px 9px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.troca-idioma button:hover {
+  color: var(--tinta);
+}
+
+.troca-idioma button[aria-pressed="true"] {
+  background: var(--tinta);
+  color: var(--papel);
 }

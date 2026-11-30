@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { movimentoReduzido } from "@/lib/acessibilidade";
+import { useT } from "./Idioma";
+import { t as traduzir } from "@/lib/i18n";
 
 // Robô no traço da apresentação "Desinteligência Humana".
 // - Olhos e cabeça seguem o mouse.
@@ -65,7 +67,10 @@ function caminhoBraco(mao) {
   const uy = dy / (Math.hypot(dx, dy) || 1);
   const a = (SUPERIOR ** 2 - ANTEBRACO ** 2 + d ** 2) / (2 * d);
   const h = Math.sqrt(Math.max(SUPERIOR ** 2 - a ** 2, 0));
-  const cotovelo = { x: OMBRO.x + ux * a - uy * h, y: OMBRO.y + uy * a + ux * h };
+  const cotovelo = {
+    x: OMBRO.x + ux * a - uy * h,
+    y: OMBRO.y + uy * a + ux * h,
+  };
   // curva que passa pelo cotovelo: o braço fica redondo, sem quina
   const cx = 2 * cotovelo.x - (OMBRO.x + mao.x) / 2;
   const cy = 2 * cotovelo.y - (OMBRO.y + mao.y) / 2;
@@ -73,6 +78,7 @@ function caminhoBraco(mao) {
 }
 
 export default function Robo({ className }) {
+  const t = useT();
   const svgRef = useRef(null);
   const contornoRef = useRef(null);
   const mioloRef = useRef(null);
@@ -128,9 +134,14 @@ export default function Robo({ className }) {
       const agora = performance.now();
       let nome = "neutro";
       if (temporaria && agora < temporaria.ate) nome = temporaria.nome;
-      else if (fugindo) nome = agora - fugindoDesde > 1800 ? "bravo" : "preocupado";
+      else if (fugindo)
+        nome = agora - fugindoDesde > 1800 ? "bravo" : "preocupado";
       else if (agora - ultimoMovimento > 8000) nome = "sonolento";
-      else if (mouse && agora - ultimoMovimento > 1200 && distancia(mouse, CABECA) < 230)
+      else if (
+        mouse &&
+        agora - ultimoMovimento > 1200 &&
+        distancia(mouse, CABECA) < 230
+      )
         nome = "desconfiado";
       if (nome !== expressaoAtual) {
         expressaoAtual = nome;
@@ -167,7 +178,8 @@ export default function Robo({ className }) {
       );
     }
 
-    const nota = (a) => distancia(mouse, centroCartao(a)) - Math.abs(a - guia) * 0.12;
+    const nota = (a) =>
+      distancia(mouse, centroCartao(a)) - Math.abs(a - guia) * 0.12;
 
     function escolherAlvo() {
       if (!mouse || distancia(mouse, centroCartao(ANGULO_REPOUSO)) > PERIGO) {
@@ -178,7 +190,8 @@ export default function Robo({ className }) {
       let melhor = alvo;
       for (const a of ANGULOS) if (nota(a) > nota(melhor)) melhor = a;
       // só troca de ideia se a nova posição for bem melhor: evita tremedeira
-      if (alvo === ANGULO_REPOUSO || nota(melhor) > nota(alvo) + 6) alvo = melhor;
+      if (alvo === ANGULO_REPOUSO || nota(melhor) > nota(alvo) + 6)
+        alvo = melhor;
     }
 
     function passo(agora) {
@@ -191,8 +204,13 @@ export default function Robo({ className }) {
 
       // quanto mais perto o mouse está do cartão, mais rápido o robô reage
       // (longe: movimento calmo; perto: reflexo rápido, para nunca deixar pegar)
-      const centroAtual = { x: mao.x + CENTRO_CARTAO.x, y: mao.y + CENTRO_CARTAO.y };
-      const perigo = mouse ? Math.max(0, 1 - distancia(mouse, centroAtual) / 300) : 0;
+      const centroAtual = {
+        x: mao.x + CENTRO_CARTAO.x,
+        y: mao.y + CENTRO_CARTAO.y,
+      };
+      const perigo = mouse
+        ? Math.max(0, 1 - distancia(mouse, centroAtual) / 300)
+        : 0;
       const rapidez = 1 - Math.pow(1 - (0.12 + 0.55 * perigo), k);
       guia += (alvo - guia) * rapidez;
       alcance += (alcanceEm(guia) - alcance) * rapidez;
@@ -206,7 +224,10 @@ export default function Robo({ className }) {
       mao = { x: mao.x + vel.x * k, y: mao.y + vel.y * k };
       // perto do mouse a mola dá lugar ao reflexo: a mão vai direto para onde precisa estar
       if (perigo > 0) {
-        mao = { x: mao.x + (meta.x - mao.x) * perigo, y: mao.y + (meta.y - mao.y) * perigo };
+        mao = {
+          x: mao.x + (meta.x - mao.x) * perigo,
+          y: mao.y + (meta.y - mao.y) * perigo,
+        };
         vel = { x: vel.x * (1 - perigo), y: vel.y * (1 - perigo) };
       }
 
@@ -231,18 +252,30 @@ export default function Robo({ className }) {
         const dy = mouse.y - CABECA.y;
         const dist = Math.hypot(dx, dy) || 1;
         const forca = Math.min(dist / 180, 1);
-        svg.style.setProperty("--olho-x", `${((dx / dist) * 9 * forca).toFixed(2)}px`);
-        svg.style.setProperty("--olho-y", `${((dy / dist) * 6 * forca).toFixed(2)}px`);
+        svg.style.setProperty(
+          "--olho-x",
+          `${((dx / dist) * 9 * forca).toFixed(2)}px`,
+        );
+        svg.style.setProperty(
+          "--olho-y",
+          `${((dy / dist) * 6 * forca).toFixed(2)}px`,
+        );
         // o corpo inteiro se inclina para longe do mouse quando ele chega perto
         const perto = Math.max(0, 1 - dist / 320);
-        svg.style.setProperty("--inclina", `${(-Math.tanh(dx / 80) * perto * 6).toFixed(2)}deg`);
+        svg.style.setProperty(
+          "--inclina",
+          `${(-Math.tanh(dx / 80) * perto * 6).toFixed(2)}deg`,
+        );
       }
 
       // cabeça: no máximo ~3,5°, crescendo devagar com a distância (tanh), e só enquanto o mouse
       // se mexe; parado há mais de 1,5 s, ela volta ao centro. Anda com mola, sem tranco.
       const mexendo = mouse && performance.now() - ultimoMovimento < 1500;
-      const cabecaAlvo = mexendo ? 3.5 * Math.tanh((mouse.x - CABECA.x) / 420) : 0;
-      velCabeca = velCabeca * Math.pow(0.8, k) + (cabecaAlvo - cabeca) * 0.06 * k;
+      const cabecaAlvo = mexendo
+        ? 3.5 * Math.tanh((mouse.x - CABECA.x) / 420)
+        : 0;
+      velCabeca =
+        velCabeca * Math.pow(0.8, k) + (cabecaAlvo - cabeca) * 0.06 * k;
       cabeca += velCabeca * k;
       svg.style.setProperty("--cabeca", `${cabeca.toFixed(2)}deg`);
       svg.style.setProperty("--cabeca-x", `${(cabeca * 0.8).toFixed(2)}px`);
@@ -284,8 +317,11 @@ export default function Robo({ className }) {
       const agora = performance.now();
       // susto: mouse chegando rápido perto da cabeça
       if (mouse && ultimaPosicao && distancia(mouse, CABECA) < 260) {
-        const velocidade = distancia(mouse, ultimaPosicao.p) / Math.max(agora - ultimaPosicao.t, 1);
-        if (velocidade > 3 && !(temporaria && agora < temporaria.ate)) mostrar("surpreso", 700);
+        const velocidade =
+          distancia(mouse, ultimaPosicao.p) /
+          Math.max(agora - ultimaPosicao.t, 1);
+        if (velocidade > 3 && !(temporaria && agora < temporaria.ate))
+          mostrar("surpreso", 700);
       }
       ultimaPosicao = mouse && { p: mouse, t: agora };
       medirGiro(agora);
@@ -310,13 +346,14 @@ export default function Robo({ className }) {
       }
       ultimoAngulo = angulo;
       giros = giros.filter((g) => agora - g.t < JANELA_GIRO);
-      const voltas = Math.abs(giros.reduce((s, g) => s + g.delta, 0)) / (2 * Math.PI);
+      const voltas =
+        Math.abs(giros.reduce((s, g) => s + g.delta, 0)) / (2 * Math.PI);
       if (voltas >= VOLTAS_PARA_TONTEAR && agora > tontoAte) {
         tontoAte = agora + 6000; // descansa um pouco antes de poder tontear de novo
         giros = [];
         mostrar("girando", 2800);
         // setFala é estável, então dá para usar aqui dentro do efeito
-        setFala({ texto: "Uooou… tá tudo girando…", n: Date.now() });
+        setFala({ texto: traduzir("Uooou… tá tudo girando…"), n: Date.now() });
         clearTimeout(timerFala.current);
         timerFala.current = setTimeout(() => setFala(null), 2600);
       }
@@ -376,7 +413,13 @@ export default function Robo({ className }) {
       if (e.target.closest?.("input, textarea, [contenteditable]")) return;
       // B e A também pela posição da tecla (e.code), para funcionar em qualquer layout de teclado
       const k =
-        e.code === "KeyB" ? "b" : e.code === "KeyA" ? "a" : e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        e.code === "KeyB"
+          ? "b"
+          : e.code === "KeyA"
+            ? "a"
+            : e.key.length === 1
+              ? e.key.toLowerCase()
+              : e.key;
       if (k === CODIGO[posicao]) posicao += 1;
       else if (k === "ArrowUp")
         posicao = posicao === 2 ? 2 : 1; // "↑ ↑ ↑ ↓…" ainda vale
@@ -391,7 +434,10 @@ export default function Robo({ className }) {
       }
       setDancando("dancando");
       expressarRef.current("feliz", 6200);
-      setFala({ texto: "Código aceito! A resposta segue lacrada.", n: Date.now() });
+      setFala({
+        texto: traduzir("Código aceito! A resposta segue lacrada."),
+        n: Date.now(),
+      });
       clearTimeout(timerFala.current);
       timerFala.current = setTimeout(() => setFala(null), 3400);
       clearTimeout(timer);
@@ -427,15 +473,16 @@ export default function Robo({ className }) {
   function quebrar() {
     quebradoRef.current = true;
     const parado = movimentoReduzido();
-    const passo = (ms, fn) => timersQuebra.current.push(setTimeout(fn, parado ? ms / 3 : ms));
+    const passo = (ms, fn) =>
+      timersQuebra.current.push(setTimeout(fn, parado ? ms / 3 : ms));
     setQuebra("quebrado");
     expressarRef.current("tonto", 6000);
-    falar("Bzzzt… e-e-erro…", 2000);
+    falar(t("Bzzzt… e-e-erro…"), 2000);
     passo(2200, () => setQuebra("conserto")); // o robozinho entra e conserta
     passo(5600, () => {
       setQuebra("consertado");
       expressarRef.current("feliz", 2200);
-      falar("Valeu! Novinho em folha.", 2400);
+      falar(t("Valeu! Novinho em folha."), 2400);
     });
     passo(7000, () => {
       setQuebra(null);
@@ -452,8 +499,11 @@ export default function Robo({ className }) {
       quebrar();
       return;
     }
-    const texto =
-      cliques.current % 6 === 0 ? FRASE_INSISTENTE : FRASES[(cliques.current - 1) % FRASES.length];
+    const texto = t(
+      cliques.current % 6 === 0
+        ? FRASE_INSISTENTE
+        : FRASES[(cliques.current - 1) % FRASES.length],
+    );
     setFala({ texto, n: cliques.current });
     expressarRef.current(cliques.current % 6 === 0 ? "tonto" : "feliz", 1500);
     setPulando(false);
@@ -471,7 +521,7 @@ export default function Robo({ className }) {
       data-expressao="neutro"
       viewBox="40 0 390 450"
       role="img"
-      aria-label="Robô segurando o cartão da resposta"
+      aria-label={t("Robô segurando o cartão da resposta")}
     >
       <defs>
         <pattern
@@ -484,7 +534,13 @@ export default function Robo({ className }) {
           <rect width="7" height="7" fill="#e6e6e6" />
           <circle cx="3.5" cy="3.5" r="1.6" fill="#8d8d8d" />
         </pattern>
-        <filter id={`borrado-${id}`} x="-10%" y="-40%" width="120%" height="180%">
+        <filter
+          id={`borrado-${id}`}
+          x="-10%"
+          y="-40%"
+          width="120%"
+          height="180%"
+        >
           <feGaussianBlur stdDeviation="3.2" />
         </filter>
       </defs>
@@ -502,25 +558,55 @@ export default function Robo({ className }) {
           <g className="perna-esq">
             <path className="contorno" d="M158 320 V404" />
             <path className="miolo cinza" d="M158 320 V404" />
-            <path className="peca" d="M132 402 H174 a14 14 0 0 1 14 14 V430 H132 Z" />
+            <path
+              className="peca"
+              d="M132 402 H174 a14 14 0 0 1 14 14 V430 H132 Z"
+            />
           </g>
           <g className="perna-dir">
             <path className="contorno" d="M206 320 V404" />
             <path className="miolo" d="M206 320 V404" />
-            <path className="peca" d="M190 402 H232 a14 14 0 0 1 14 14 V430 H190 Z" />
+            <path
+              className="peca"
+              d="M190 402 H232 a14 14 0 0 1 14 14 V430 H190 Z"
+            />
           </g>
 
           {/* braço com o cartão: desenhado antes do corpo, para poder se esconder atrás dele */}
           <path ref={contornoRef} className="contorno" />
           <path ref={mioloRef} className="miolo" />
           <g ref={maoRef} className="cartao-mao">
-            <rect className="peca" x="284" y="136" width="28" height="36" rx="10" />
+            <rect
+              className="peca"
+              x="284"
+              y="136"
+              width="28"
+              height="36"
+              rx="10"
+            />
             <g transform="rotate(8 330 92)">
-              <rect className="peca" x="262" y="40" width="136" height="92" rx="12" />
+              <rect
+                className="peca"
+                x="262"
+                y="40"
+                width="136"
+                height="92"
+                rx="12"
+              />
               <g filter={`url(#borrado-${id})`}>
-                <path className="traco fino" d="M280 68 h82 M280 86 h100 M280 104 h60" />
+                <path
+                  className="traco fino"
+                  d="M280 68 h82 M280 86 h100 M280 104 h60"
+                />
               </g>
-              <rect className="lacre" x="316" y="114" width="76" height="30" rx="15" />
+              <rect
+                className="lacre"
+                x="316"
+                y="114"
+                width="76"
+                height="30"
+                rx="15"
+              />
               <text className="lacre-texto" x="354" y="134" textAnchor="middle">
                 resposta
               </text>
@@ -532,7 +618,14 @@ export default function Robo({ className }) {
             <path className="contorno" d="M132 226 Q100 262 106 312" />
             <path className="miolo cinza" d="M132 226 Q100 262 106 312" />
             <g className="mao-tras">
-              <rect className="peca" x="92" y="306" width="28" height="34" rx="10" />
+              <rect
+                className="peca"
+                x="92"
+                y="306"
+                width="28"
+                height="34"
+                rx="10"
+              />
             </g>
           </g>
 
@@ -546,7 +639,14 @@ export default function Robo({ className }) {
             rx="28"
             fill={`url(#pontos-${id})`}
           />
-          <rect className="peca" x="148" y="220" width="68" height="48" rx="10" />
+          <rect
+            className="peca"
+            x="148"
+            y="220"
+            width="68"
+            height="48"
+            rx="10"
+          />
           <circle className="luz" cx="167" cy="244" r="8" />
           <path className="traco" d="M186 234 h18 M186 244 h18 M186 254 h18" />
 
@@ -555,20 +655,76 @@ export default function Robo({ className }) {
           <g className="cabeca">
             <line className="traco" x1="182" y1="74" x2="182" y2="42" />
             <circle className="luz antena" cx="182" cy="36" r="10" />
-            <rect className="peca" x="98" y="108" width="16" height="34" rx="6" />
-            <rect className="peca" x="250" y="108" width="16" height="34" rx="6" />
-            <rect className="peca" x="110" y="72" width="144" height="110" rx="32" />
-            <rect x="128" y="90" width="108" height="70" rx="18" fill="#1e1e1e" />
+            <rect
+              className="peca"
+              x="98"
+              y="108"
+              width="16"
+              height="34"
+              rx="6"
+            />
+            <rect
+              className="peca"
+              x="250"
+              y="108"
+              width="16"
+              height="34"
+              rx="6"
+            />
+            <rect
+              className="peca"
+              x="110"
+              y="72"
+              width="144"
+              height="110"
+              rx="32"
+            />
+            <rect
+              x="128"
+              y="90"
+              width="108"
+              height="70"
+              rx="18"
+              fill="#1e1e1e"
+            />
             {/* olhos: seguem o mouse; cada expressão tem o seu par (ver EXPRESSOES) */}
             <g className="olhos">
               <g className="piscar">
                 <g className="exp neutro preocupado">
-                  <rect className="olho" x="154" y="112" width="14" height="20" rx="7" />
-                  <rect className="olho" x="196" y="112" width="14" height="20" rx="7" />
+                  <rect
+                    className="olho"
+                    x="154"
+                    y="112"
+                    width="14"
+                    height="20"
+                    rx="7"
+                  />
+                  <rect
+                    className="olho"
+                    x="196"
+                    y="112"
+                    width="14"
+                    height="20"
+                    rx="7"
+                  />
                 </g>
                 <g className="exp desconfiado bravo">
-                  <rect className="olho" x="154" y="118" width="14" height="9" rx="4.5" />
-                  <rect className="olho" x="196" y="118" width="14" height="9" rx="4.5" />
+                  <rect
+                    className="olho"
+                    x="154"
+                    y="118"
+                    width="14"
+                    height="9"
+                    rx="4.5"
+                  />
+                  <rect
+                    className="olho"
+                    x="196"
+                    y="118"
+                    width="14"
+                    height="9"
+                    rx="4.5"
+                  />
                 </g>
                 <g className="exp surpreso">
                   <circle className="olho" cx="161" cy="121" r="11" />
@@ -576,8 +732,14 @@ export default function Robo({ className }) {
                   <circle cx="161" cy="121" r="4" fill="#1e1e1e" />
                   <circle cx="203" cy="121" r="4" fill="#1e1e1e" />
                 </g>
-                <path className="exp feliz traco-rosto" d="M153 126 q8 -12 16 0 M195 126 q8 -12 16 0" />
-                <path className="exp sonolento traco-rosto" d="M153 124 q8 5 16 0 M195 124 q8 5 16 0" />
+                <path
+                  className="exp feliz traco-rosto"
+                  d="M153 126 q8 -12 16 0 M195 126 q8 -12 16 0"
+                />
+                <path
+                  className="exp sonolento traco-rosto"
+                  d="M153 124 q8 5 16 0 M195 124 q8 5 16 0"
+                />
                 <path
                   className="exp tonto traco-rosto"
                   d="M154 114 l14 14 M168 114 l-14 14 M196 114 l14 14 M210 114 l-14 14"
@@ -595,17 +757,43 @@ export default function Robo({ className }) {
               </g>
             </g>
             {/* sobrancelhas */}
-            <path className="exp bravo traco-rosto" d="M150 103 l20 7 M214 103 l-20 7" />
-            <path className="exp preocupado traco-rosto" d="M152 108 l18 -5 M212 108 l-18 -5" />
-            <path className="exp desconfiado traco-rosto" d="M150 108 h20 M194 104 l20 3" />
+            <path
+              className="exp bravo traco-rosto"
+              d="M150 103 l20 7 M214 103 l-20 7"
+            />
+            <path
+              className="exp preocupado traco-rosto"
+              d="M152 108 l18 -5 M212 108 l-18 -5"
+            />
+            <path
+              className="exp desconfiado traco-rosto"
+              d="M150 108 h20 M194 104 l20 3"
+            />
             {/* bocas */}
             <path className="exp neutro traco-rosto" d="M172 146 q10 6 20 0" />
-            <path className="exp preocupado traco-rosto" d="M174 149 q8 -6 16 0" />
+            <path
+              className="exp preocupado traco-rosto"
+              d="M174 149 q8 -6 16 0"
+            />
             <path className="exp bravo traco-rosto" d="M172 150 q10 -7 20 0" />
-            <path className="exp desconfiado sonolento traco-rosto" d="M174 148 h16" />
-            <circle className="exp surpreso traco-rosto" cx="182" cy="148" r="5" />
-            <path className="exp feliz boca-aberta" d="M168 141 h28 q0 13 -14 13 q-14 0 -14 -13 Z" />
-            <path className="exp tonto girando traco-rosto" d="M168 148 q3.5 -5 7 0 t7 0 t7 0 t7 0" />
+            <path
+              className="exp desconfiado sonolento traco-rosto"
+              d="M174 148 h16"
+            />
+            <circle
+              className="exp surpreso traco-rosto"
+              cx="182"
+              cy="148"
+              r="5"
+            />
+            <path
+              className="exp feliz boca-aberta"
+              d="M168 141 h28 q0 13 -14 13 q-14 0 -14 -13 Z"
+            />
+            <path
+              className="exp tonto girando traco-rosto"
+              d="M168 148 q3.5 -5 7 0 t7 0 t7 0 t7 0"
+            />
           </g>
         </g>
       </g>
@@ -662,7 +850,7 @@ export default function Robo({ className }) {
 
       {/* o robozinho do conserto entra pela direita, conserta e vai embora */}
       {(quebra === "conserto" || quebra === "consertado") && (
-        <MiniRobo fala={quebra === "conserto" ? "Deixa comigo!" : null} />
+        <MiniRobo fala={quebra === "conserto" ? t("Deixa comigo!") : null} />
       )}
 
       {/* código Konami: dois robozinhos de manutenção dançam junto, um de cada lado */}
@@ -676,10 +864,22 @@ export default function Robo({ className }) {
       {/* balão de fala do clique */}
       {fala && (
         <g className="fala" key={fala.n}>
-          <rect className="peca" x={168 - larguraFala} y="4" width={larguraFala} height="46" rx="16" />
+          <rect
+            className="peca"
+            x={168 - larguraFala}
+            y="4"
+            width={larguraFala}
+            height="46"
+            rx="16"
+          />
           <path className="peca" d="M146 48 L166 72 L162 48" />
           <rect x="149" y="46" width="12" height="7" fill="#fff" />
-          <text className="fala-texto" x={168 - larguraFala / 2} y="33" textAnchor="middle">
+          <text
+            className="fala-texto"
+            x={168 - larguraFala / 2}
+            y="33"
+            textAnchor="middle"
+          >
             {fala.texto}
           </text>
         </g>
@@ -713,8 +913,20 @@ function MiniRobo({ fala = null, className = "", espelhado = false }) {
       </g>
       {fala && (
         <g className="mini-fala">
-          <rect className="peca" x="300" y="318" width="118" height="34" rx="12" />
-          <text className="fala-texto mini-texto" x="359" y="340" textAnchor="middle">
+          <rect
+            className="peca"
+            x="300"
+            y="318"
+            width="118"
+            height="34"
+            rx="12"
+          />
+          <text
+            className="fala-texto mini-texto"
+            x="359"
+            y="340"
+            textAnchor="middle"
+          >
             {fala}
           </text>
         </g>
@@ -722,5 +934,9 @@ function MiniRobo({ fala = null, className = "", espelhado = false }) {
     </g>
   );
   // espelha em volta do centro do robô principal: o robozinho da direita aparece à esquerda
-  return espelhado ? <g transform="translate(378 0) scale(-1 1)">{robozinho}</g> : robozinho;
+  return espelhado ? (
+    <g transform="translate(378 0) scale(-1 1)">{robozinho}</g>
+  ) : (
+    robozinho
+  );
 }

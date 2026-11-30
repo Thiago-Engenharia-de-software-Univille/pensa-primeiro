@@ -2,13 +2,30 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { formatarRitmo, lerPreferencias, mudarPreferencia, RITMO_MAX, RITMO_MIN, usePreferencias } from "@/lib/acessibilidade";
-import { calar, falar, lerPagina, ouvir, quemOuve, textoParaLer } from "@/lib/voz";
+import {
+  formatarRitmo,
+  lerPreferencias,
+  mudarPreferencia,
+  RITMO_MAX,
+  RITMO_MIN,
+  usePreferencias,
+} from "@/lib/acessibilidade";
+import {
+  calar,
+  falar,
+  lerPagina,
+  ouvir,
+  quemOuve,
+  textoParaLer,
+} from "@/lib/voz";
+import { t as tr } from "@/lib/i18n";
+import { useT } from "./Idioma";
 
 // Comandos de voz do site inteiro. Ligados no painel de acessibilidade.
 // A ideia é não precisar decorar nada: fale o texto de qualquer botão ou link que ele é
 // apertado ("conferir minha resposta", "abrir dica 1", "próximo"). Além disso, há uns
 // comandos fixos (ler, rolar, escrever, voltar...). A lista está em COMANDOS.
+// Os comandos fixos valem em português e em inglês (o reconhecimento segue o idioma do site).
 
 export const COMANDOS = [
   ["“Estudar”, “Painel”, “Início”…", "vai para a página"],
@@ -26,14 +43,49 @@ export const COMANDOS = [
 ];
 
 const PAGINAS = [
-  [/^(inicio|home|pagina inicial|comeco|principal)$/, "/", "Início"],
-  [/^(estudar|estudo|estudos)$/, "/estudar", "Estudar"],
-  [/^(confira|confira a ia|conferir a ia)$/, "/confira", "Confira a IA"],
-  [/^(painel|meu painel|progresso|meu progresso)$/, "/painel", "Painel"],
-  [/^(sobre|a pesquisa|pesquisa)$/, "/sobre", "Sobre"],
+  [
+    /^(inicio|home|pagina inicial|comeco|principal|home page|start)$/,
+    "/",
+    "Início",
+  ],
+  [/^(estudar|estudo|estudos|study)$/, "/estudar", "Estudar"],
+  [
+    /^(confira|confira a ia|conferir a ia|check the ai|check ai)$/,
+    "/confira",
+    "Confira a IA",
+  ],
+  [
+    /^(painel|meu painel|progresso|meu progresso|dashboard|my dashboard|progress)$/,
+    "/painel",
+    "Painel",
+  ],
+  [/^(sobre|a pesquisa|pesquisa|about|research)$/, "/sobre", "Sobre"],
 ];
 
-const NUMEROS = { 1: 1, um: 1, uma: 1, primeira: 1, 2: 2, dois: 2, duas: 2, segunda: 2, 3: 3, tres: 3, terceira: 3, 4: 4, quatro: 4, quarta: 4 };
+const NUMEROS = {
+  1: 1,
+  um: 1,
+  uma: 1,
+  primeira: 1,
+  one: 1,
+  first: 1,
+  2: 2,
+  dois: 2,
+  duas: 2,
+  segunda: 2,
+  two: 2,
+  second: 2,
+  3: 3,
+  tres: 3,
+  terceira: 3,
+  three: 3,
+  third: 3,
+  4: 4,
+  quatro: 4,
+  quarta: 4,
+  four: 4,
+  fourth: 4,
+};
 
 const normalizar = (t) =>
   t
@@ -44,7 +96,8 @@ const normalizar = (t) =>
     .replace(/\s+/g, " ")
     .trim();
 
-const PREFIXOS = /^(clicar|clica|clique|clicar em|aperta|apertar|aperte|abrir|abre|abra|ir|vai|va|ir para|vai para|mostrar|mostra|botao|selecionar|seleciona|escolher|escolhe|em|no|na|pro|pra|para|o|a|os|as|de)\s+/;
+const PREFIXOS =
+  /^(clicar|clica|clique|clicar em|aperta|apertar|aperte|abrir|abre|abra|ir|vai|va|ir para|vai para|mostrar|mostra|botao|selecionar|seleciona|escolher|escolhe|em|no|na|pro|pra|para|o|a|os|as|de|click|click on|press|tap|open|go|go to|to|show|button|select|choose|pick|the|on)\s+/;
 
 function tirarPrefixos(t) {
   let antes;
@@ -55,16 +108,24 @@ function tirarPrefixos(t) {
   return t;
 }
 
-const visivel = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+const visivel = (el) =>
+  el.getClientRects().length > 0 &&
+  getComputedStyle(el).visibility !== "hidden";
 
 function nomeDe(el) {
   return normalizar(el.getAttribute("aria-label") || el.textContent || "");
 }
 
 // o elemento cujo texto mais parece com o que a pessoa falou
-function acharControle(falado, raiz = document.querySelector("[aria-modal='true']") ?? document) {
-  const controles = [...raiz.querySelectorAll("button, a[href], [role='button'], [role='radio'], [role='switch'], summary")]
-    .filter((el) => visivel(el) && !el.closest(".voz-status"));
+function acharControle(
+  falado,
+  raiz = document.querySelector("[aria-modal='true']") ?? document,
+) {
+  const controles = [
+    ...raiz.querySelectorAll(
+      "button, a[href], [role='button'], [role='radio'], [role='switch'], summary",
+    ),
+  ].filter((el) => visivel(el) && !el.closest(".voz-status"));
   let melhor = null;
   let nota = 0;
   const palavras = falado.split(" ");
@@ -73,12 +134,20 @@ function acharControle(falado, raiz = document.querySelector("[aria-modal='true'
     if (!nome) continue;
     let n = 0;
     if (nome === falado) n = 100;
-    else if (falado.length >= 4 && (nome.startsWith(falado) || falado.startsWith(nome))) n = 80;
+    else if (
+      falado.length >= 4 &&
+      (nome.startsWith(falado) || falado.startsWith(nome))
+    )
+      n = 80;
     else if (falado.length >= 4 && nome.includes(falado)) n = 65;
     else {
       const doNome = new Set(nome.split(" "));
-      const iguais = palavras.filter((p) => p.length > 2 && doNome.has(p)).length;
-      n = palavras.length ? (iguais / Math.max(palavras.length, doNome.size)) * 70 : 0;
+      const iguais = palavras.filter(
+        (p) => p.length > 2 && doNome.has(p),
+      ).length;
+      n = palavras.length
+        ? (iguais / Math.max(palavras.length, doNome.size)) * 70
+        : 0;
     }
     if (n > nota) {
       nota = n;
@@ -90,13 +159,20 @@ function acharControle(falado, raiz = document.querySelector("[aria-modal='true'
 
 function campoDeTexto() {
   const ativo = document.activeElement;
-  if (ativo?.matches?.("textarea, input[type='text']") && !ativo.readOnly) return ativo;
-  return [...document.querySelectorAll("textarea:not([readonly])")].find(visivel) ?? null;
+  if (ativo?.matches?.("textarea, input[type='text']") && !ativo.readOnly)
+    return ativo;
+  return (
+    [...document.querySelectorAll("textarea:not([readonly])")].find(visivel) ??
+    null
+  );
 }
 
 // muda o valor de um campo controlado pelo React (precisa do "setter" nativo + evento input)
 function escreverNoCampo(campo, valor) {
-  const proto = campo instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  const proto =
+    campo instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype;
   Object.getOwnPropertyDescriptor(proto, "value").set.call(campo, valor);
   campo.dispatchEvent(new Event("input", { bubbles: true }));
 }
@@ -105,118 +181,200 @@ function executar(frase, router) {
   const t = normalizar(frase);
   if (!t) return null;
 
-  if (/^(ajuda|comandos|o que (eu )?(posso|da para) (dizer|falar))/.test(t)) {
-    window.dispatchEvent(new CustomEvent("pensa:acessibilidade", { detail: { abrir: true } }));
-    return "Abri a lista de comandos.";
+  if (
+    /^(ajuda|comandos|o que (eu )?(posso|da para) (dizer|falar)|help|commands|what can i say)/.test(
+      t,
+    )
+  ) {
+    window.dispatchEvent(
+      new CustomEvent("pensa:acessibilidade", { detail: { abrir: true } }),
+    );
+    return tr("Abri a lista de comandos.");
   }
-  if (/(desliga|desligar|parar de ouvir|para de ouvir).*(voz|microfone|comando)/.test(t)) {
+  if (
+    /(desliga|desligar|parar de ouvir|para de ouvir|turn off|stop listening|disable).*(voz|microfone|comando|voice|microphone|command)/.test(
+      t,
+    )
+  ) {
     mudarPreferencia("voz", false);
-    return "Comandos de voz desligados.";
+    return tr("Comandos de voz desligados.");
   }
-  if (/^(parar|pare|para|chega|silencio|cala a boca|cala)$/.test(t)) {
+  if (
+    /^(parar|pare|para|chega|silencio|cala a boca|cala|stop|quiet|silence|be quiet)$/.test(
+      t,
+    )
+  ) {
     calar();
-    return "Parei.";
+    return tr("Parei.");
   }
-  if (/^(ler|leia|le|lei)( a| o| esta| essa)? (pergunta|enunciado)/.test(t)) {
+  if (
+    /^((ler|leia|le|lei)( a| o| esta| essa)? (pergunta|enunciado)|read( the)? question)/.test(
+      t,
+    )
+  ) {
     const h1 = document.querySelector("main h1");
     falar(textoParaLer(h1));
-    return "Lendo a pergunta.";
+    return tr("Lendo a pergunta.");
   }
-  if (/^(ler|leia|le|lei)( as| a)? dicas?/.test(t)) {
+  if (/^((ler|leia|le|lei)( as| a)? dicas?|read( the)? hints?)/.test(t)) {
     const dicas = document.querySelector("[data-ler='dicas']");
     const texto = textoParaLer(dicas);
-    if (!texto) return "Nenhuma dica aberta ainda.";
+    if (!texto) return tr("Nenhuma dica aberta ainda.");
     falar(texto);
-    return "Lendo as dicas.";
+    return tr("Lendo as dicas.");
   }
-  if (/^(ler|leia|le|lei)( a| esta| essa| toda a)? (pagina|tela|tudo)/.test(t)) {
+  if (
+    /^((ler|leia|le|lei)( a| esta| essa| toda a)? (pagina|tela|tudo)|read( the| this)?( whole)? (page|screen)|read everything)/.test(
+      t,
+    )
+  ) {
     lerPagina();
-    return "Lendo a página. Diga “parar” para parar.";
+    return tr("Lendo a página. Diga “parar” para parar.");
   }
-  const ritmo = t.match(/^(fala |fale |ler |leia )?(mais )?(rapido|devagar|lento)$/);
+  const ritmo = t.match(
+    /^(fala |fale |ler |leia |speak |read |talk )?(mais )?(rapido|devagar|lento|faster|slower)$/,
+  );
   if (ritmo) {
     const atual = Number(lerPreferencias().ritmo) || 1;
-    const novo = Math.min(Math.max(atual + (ritmo[3] === "rapido" ? 0.25 : -0.25), RITMO_MIN), RITMO_MAX);
+    const maisRapido = ritmo[3] === "rapido" || ritmo[3] === "faster";
+    const novo = Math.min(
+      Math.max(atual + (maisRapido ? 0.25 : -0.25), RITMO_MIN),
+      RITMO_MAX,
+    );
     mudarPreferencia("ritmo", novo);
-    return `Velocidade ${formatarRitmo(novo).replace("×", " vezes")}.`;
+    return tr("Velocidade {v} vezes.", {
+      v: formatarRitmo(novo).replace("×", ""),
+    });
   }
-  if (/^(descer|desce|rolar para baixo|rola para baixo|para baixo|baixo)$/.test(t)) {
+  if (
+    /^(descer|desce|rolar para baixo|rola para baixo|para baixo|baixo|scroll down|down)$/.test(
+      t,
+    )
+  ) {
     window.scrollBy({ top: window.innerHeight * 0.6, behavior: "smooth" });
-    return "Descendo.";
+    return tr("Descendo.");
   }
-  if (/^(subir|sobe|rolar para cima|rola para cima|para cima|cima)$/.test(t)) {
+  if (
+    /^(subir|sobe|rolar para cima|rola para cima|para cima|cima|scroll up|up)$/.test(
+      t,
+    )
+  ) {
     window.scrollBy({ top: -window.innerHeight * 0.6, behavior: "smooth" });
-    return "Subindo.";
+    return tr("Subindo.");
   }
-  if (/^(tour|introducao|tutorial|me explica|explica o site|parafuso)/.test(t)) {
-    const pagina = document.querySelector("[data-tour-pagina]")?.dataset.tourPagina ?? "geral";
-    window.dispatchEvent(new CustomEvent("pensa:tour", { detail: { id: pagina } }));
-    return "Chamei o Parafuso.";
+  if (
+    /^(tour|introducao|tutorial|me explica|explica o site|parafuso|explain the site|walkthrough|screw)/.test(
+      t,
+    )
+  ) {
+    const pagina =
+      document.querySelector("[data-tour-pagina]")?.dataset.tourPagina ??
+      "geral";
+    window.dispatchEvent(
+      new CustomEvent("pensa:tour", { detail: { id: pagina } }),
+    );
+    return tr("Chamei o Parafuso.");
   }
-  const escrever = frase.trim().match(/^(escrever|escreva|escreve|digitar|digite|digita)\s+(.+)$/i);
+  const escrever = frase
+    .trim()
+    .match(
+      /^(escrever|escreva|escreve|digitar|digite|digita|write|type)\s+(.+)$/i,
+    );
   if (escrever) {
     const campo = campoDeTexto();
-    if (!campo) return "Não achei um campo para escrever aqui.";
+    if (!campo) return tr("Não achei um campo para escrever aqui.");
     const atual = campo.value;
     const novo = escrever[2].trim();
-    const junto = !atual.trim() ? novo[0].toUpperCase() + novo.slice(1) : `${atual.replace(/\s+$/, "")} ${novo}`;
+    const junto = !atual.trim()
+      ? novo[0].toUpperCase() + novo.slice(1)
+      : `${atual.replace(/\s+$/, "")} ${novo}`;
     escreverNoCampo(campo, junto);
     campo.focus();
-    return `Escrevi: “${novo}”.`;
+    return tr("Escrevi: “{texto}”.", { texto: novo });
   }
-  if (/^(apagar|apaga|limpar|limpa) (tudo|o texto|o campo|campo)$/.test(t)) {
+  if (
+    /^((apagar|apaga|limpar|limpa) (tudo|o texto|o campo|campo)|clear( all| the text| the field)?|delete all|erase all)$/.test(
+      t,
+    )
+  ) {
     const campo = campoDeTexto();
-    if (!campo) return "Não achei um campo de texto aqui.";
+    if (!campo) return tr("Não achei um campo de texto aqui.");
     escreverNoCampo(campo, "");
     campo.focus();
-    return "Apaguei o texto.";
+    return tr("Apaguei o texto.");
   }
-  const numero = t.match(/^(?:opcao|alternativa|numero|resposta)?\s*(\S+)$/);
+  const numero = t.match(
+    /^(?:opcao|alternativa|numero|resposta|option|number|answer|sentence)?\s*(\S+)$/,
+  );
   if (numero && NUMEROS[numero[1]] && document.querySelector("[data-opcao]")) {
-    const opcoes = [...document.querySelectorAll("[data-opcao]")].filter(visivel);
+    const opcoes = [...document.querySelectorAll("[data-opcao]")].filter(
+      visivel,
+    );
     const alvo = opcoes[NUMEROS[numero[1]] - 1];
     if (alvo && !alvo.disabled) {
       alvo.click();
-      return `Escolhi a opção ${NUMEROS[numero[1]]}.`;
+      return tr("Escolhi a opção {n}.", { n: NUMEROS[numero[1]] });
     }
   }
-  if (/^(voltar|volta|volte)$/.test(t)) {
+  if (/^(voltar|volta|volte|back|go back)$/.test(t)) {
     const botao = document.querySelector(".voltar");
     if (botao) botao.click();
     else router.back();
-    return "Voltando.";
+    return tr("Voltando.");
   }
 
   const pedido = tirarPrefixos(t);
   const achado = acharControle(pedido);
-  if (achado?.nota === 100 || (achado && !PAGINAS.some(([re]) => re.test(pedido)))) {
+  if (
+    achado?.nota === 100 ||
+    (achado && !PAGINAS.some(([re]) => re.test(pedido)))
+  ) {
     const { el } = achado;
-    const bruto = (el.getAttribute("aria-label") || el.innerText || el.textContent).replace(/\s+/g, " ").trim();
+    const bruto = (
+      el.getAttribute("aria-label") ||
+      el.innerText ||
+      el.textContent
+    )
+      .replace(/\s+/g, " ")
+      .trim();
     const nome = bruto.length > 60 ? `${bruto.slice(0, 57)}…` : bruto;
     if (el.disabled || el.getAttribute("aria-disabled") === "true") {
       const motivo = el.dataset.tip ? ` ${el.dataset.tip}` : "";
-      return `“${nome}” ainda está desativado.${motivo}`;
+      return tr("“{nome}” ainda está desativado.", { nome }) + motivo;
     }
     el.focus({ preventScroll: true });
     el.click();
-    return `Apertei “${nome}”.`;
+    return tr("Apertei “{nome}”.", { nome });
   }
   for (const [re, rota, nome] of PAGINAS) {
     if (re.test(pedido)) {
       router.push(rota);
-      return `Abrindo ${nome}.`;
+      return tr("Abrindo {nome}.", { nome: tr(nome) });
     }
   }
   // o tour está aberto e o botão existe na página, atrás dele
-  if (document.querySelector("[aria-modal='true']") && acharControle(pedido, document))
-    return "O Parafuso está explicando. Diga “próximo” ou “pular tour” primeiro.";
-  return `Não entendi “${frase}”. Diga “ajuda” para ver os comandos.`;
+  if (
+    document.querySelector("[aria-modal='true']") &&
+    acharControle(pedido, document)
+  )
+    return tr(
+      "O Parafuso está explicando. Diga “próximo” ou “pular tour” primeiro.",
+    );
+  return tr("Não entendi “{frase}”. Diga “ajuda” para ver os comandos.", {
+    frase,
+  });
 }
 
 export default function ComandosVoz() {
+  const t = useT();
   const { voz } = usePreferencias();
   const router = useRouter();
-  const [estado, setEstado] = useState({ ouvindo: false, parcial: "", ouvi: "", resposta: "" });
+  const [estado, setEstado] = useState({
+    ouvindo: false,
+    parcial: "",
+    ouvi: "",
+    resposta: "",
+  });
   const routerRef = useRef(router);
 
   useEffect(() => {
@@ -237,7 +395,8 @@ export default function ComandosVoz() {
         aoParcial: (p) => setEstado((e) => ({ ...e, parcial: p })),
         aoTexto: (texto) => {
           const resposta = executar(texto, routerRef.current);
-          if (resposta) setEstado((e) => ({ ...e, parcial: "", ouvi: texto, resposta }));
+          if (resposta)
+            setEstado((e) => ({ ...e, parcial: "", ouvi: texto, resposta }));
         },
         aoErro: (erro) => {
           if (erro === "not-allowed" || erro === "service-not-allowed") {
@@ -245,7 +404,9 @@ export default function ComandosVoz() {
             mudarPreferencia("voz", false);
             window.dispatchEvent(
               new CustomEvent("pensa:aviso-voz", {
-                detail: "O navegador bloqueou o microfone. Libere o microfone no cadeado da barra de endereço.",
+                detail: tr(
+                  "O navegador bloqueou o microfone. Libere o microfone no cadeado da barra de endereço.",
+                ),
               }),
             );
           }
@@ -275,25 +436,36 @@ export default function ComandosVoz() {
   if (!voz) return null;
   return (
     <div className="voz-status">
-      <span className={`voz-ponto ${estado.ouvindo ? "ouvindo" : ""}`} aria-hidden="true" />
+      <span
+        className={`voz-ponto ${estado.ouvindo ? "ouvindo" : ""}`}
+        aria-hidden="true"
+      />
       <div className="voz-textos" role="status">
         <span className="voz-titulo" data-nao-narrar>
-          {estado.ouvindo ? "Ouvindo…" : "Microfone pausado"}
-          <span className="voz-dica"> diga “ajuda”</span>
+          {estado.ouvindo ? t("Ouvindo…") : t("Microfone pausado")}
+          <span className="voz-dica"> {t("diga “ajuda”")}</span>
         </span>
         {estado.parcial ? (
-          <span className="voz-ouvi" data-nao-narrar>“{estado.parcial}”</span>
+          <span className="voz-ouvi" data-nao-narrar>
+            “{estado.parcial}”
+          </span>
         ) : (
           estado.resposta && (
             <>
-              <span className="voz-ouvi" data-nao-narrar>“{estado.ouvi}”</span>
+              <span className="voz-ouvi" data-nao-narrar>
+                “{estado.ouvi}”
+              </span>
               <span className="voz-resposta">{estado.resposta}</span>
             </>
           )
         )}
       </div>
-      <button type="button" className="voz-desligar" onClick={() => mudarPreferencia("voz", false)}>
-        Desligar
+      <button
+        type="button"
+        className="voz-desligar"
+        onClick={() => mudarPreferencia("voz", false)}
+      >
+        {t("Desligar")}
       </button>
     </div>
   );
