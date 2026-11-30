@@ -48,6 +48,63 @@ export function mensagemDoFiltro(barrado) {
   return "Não entendi. Pode escrever de outro jeito? Pergunta sobre o site, tipo “onde vejo meu progresso?”.";
 }
 
+// ---------- posição do botão arrastável ----------
+const POSICAO = "pensa-primeiro:ajuda-posicao";
+const TAMANHO_BOTAO = 56;
+const MARGEM_TELA = 8;
+
+function limitar({ x, y }) {
+  return {
+    x: Math.min(
+      Math.max(x, MARGEM_TELA),
+      window.innerWidth - TAMANHO_BOTAO - MARGEM_TELA,
+    ),
+    y: Math.min(
+      Math.max(y, MARGEM_TELA),
+      window.innerHeight - TAMANHO_BOTAO - MARGEM_TELA,
+    ),
+  };
+}
+
+function lerPosicao() {
+  if (typeof window === "undefined") return null;
+  try {
+    const p = JSON.parse(localStorage.getItem(POSICAO) ?? "null");
+    return p && Number.isFinite(p.x) && Number.isFinite(p.y)
+      ? limitar(p)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarPosicao(p) {
+  try {
+    localStorage.setItem(POSICAO, JSON.stringify(p));
+  } catch {}
+}
+
+// o chat abre do lado do botão que tiver mais espaço
+function posicaoDoChat(pos) {
+  if (!pos || typeof window === "undefined") return undefined;
+  const estilo = {};
+  const centroX = pos.x + TAMANHO_BOTAO / 2;
+  if (window.innerWidth > 480) {
+    if (centroX > window.innerWidth / 2)
+      estilo.right = window.innerWidth - pos.x - TAMANHO_BOTAO;
+    else estilo.left = pos.x;
+    estilo.right ??= "auto";
+  }
+  if (pos.y > window.innerHeight / 2) {
+    estilo.bottom = window.innerHeight - pos.y + 12;
+    estilo.top = "auto";
+  } else {
+    estilo.top = pos.y + TAMANHO_BOTAO + 12;
+    estilo.bottom = "auto";
+  }
+  return estilo;
+}
+
 function lerGuardado() {
   try {
     const m = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "null");
@@ -61,6 +118,56 @@ export default function Ajuda() {
   const t = useT();
   const idioma = useIdioma();
   const [aberto, setAberto] = useState(false);
+  // posição do botão (arrastável); null = canto de baixo à direita
+  const [pos, setPos] = useState(lerPosicao);
+  const arraste = useRef(null);
+
+  // o menu hambúrguer e a voz podem abrir o chat; ao mudar o tamanho da tela, o botão
+  // continua dentro dela
+  useEffect(() => {
+    const abrirChat = () => setAberto(true);
+    const caber = () => setPos((p) => (p ? limitar(p) : p));
+    window.addEventListener("pensa:abrir-chat", abrirChat);
+    window.addEventListener("resize", caber);
+    return () => {
+      window.removeEventListener("pensa:abrir-chat", abrirChat);
+      window.removeEventListener("resize", caber);
+    };
+  }, []);
+
+  // arrastar: segurou e moveu mais de 6 px vira arraste; um toque rápido abre o chat
+  function comecarArraste(e) {
+    if (e.button !== 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    arraste.current = {
+      x0: e.clientX,
+      y0: e.clientY,
+      dx: e.clientX - r.left,
+      dy: e.clientY - r.top,
+      moveu: false,
+    };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function arrastar(e) {
+    const a = arraste.current;
+    if (!a) return;
+    if (!a.moveu && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 6) return;
+    a.moveu = true;
+    setPos(limitar({ x: e.clientX - a.dx, y: e.clientY - a.dy }));
+  }
+  function soltar() {
+    const a = arraste.current;
+    arraste.current = null;
+    if (a?.moveu) {
+      a.acabouDeArrastar = true;
+      setPos((p) => {
+        guardarPosicao(p);
+        return p;
+      });
+      ignorarClique.current = true;
+    }
+  }
+  const ignorarClique = useRef(false);
   // a conversa continua entre as páginas (e some ao fechar a aba). Só aparece com o chat
   // aberto, então ler do sessionStorage aqui não desencontra do HTML do servidor.
   const [mensagens, setMensagens] = useState(
@@ -212,14 +319,58 @@ export default function Ajuda() {
       <button
         ref={botaoRef}
         type="button"
-        className={`ajuda-botao ${aberto ? "aberto" : ""}`}
+        className={`ajuda-botao ${aberto ? "aberto" : ""} ${pos ? "movido" : ""}`}
+        style={
+          pos
+            ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" }
+            : undefined
+        }
+        suppressHydrationWarning
+        onPointerDown={comecarArraste}
+        onPointerMove={arrastar}
+        onPointerUp={soltar}
+        onPointerCancel={soltar}
+        data-tour="ajuda-botao"
         aria-expanded={aberto}
         aria-controls="ajuda-chat"
         aria-label={
           aberto ? t("Fechar dúvidas sobre o site") : t("Dúvidas sobre o site")
         }
-        onClick={() => setAberto(!aberto)}
-        data-tip={aberto ? undefined : t("Dúvidas sobre o site")}
+        onClick={() => {
+          if (ignorarClique.current) {
+            ignorarClique.current = false; // foi um arraste, não um clique
+            return;
+          }
+          setAberto(!aberto);
+        }}
+        onKeyDown={(e) => {
+          // Alt + setas também movem o botão (para quem não usa mouse)
+          if (!e.altKey || !e.key.startsWith("Arrow")) return;
+          e.preventDefault();
+          const r = e.currentTarget.getBoundingClientRect();
+          const passo = 40;
+          const novo = limitar({
+            x:
+              r.left +
+              (e.key === "ArrowRight"
+                ? passo
+                : e.key === "ArrowLeft"
+                  ? -passo
+                  : 0),
+            y:
+              r.top +
+              (e.key === "ArrowDown"
+                ? passo
+                : e.key === "ArrowUp"
+                  ? -passo
+                  : 0),
+          });
+          setPos(novo);
+          guardarPosicao(novo);
+        }}
+        data-tip={
+          aberto ? undefined : t("Dúvidas sobre o site (arraste para mover)")
+        }
         data-tip-alinha="direita"
       >
         {aberto ? (
@@ -244,6 +395,7 @@ export default function Ajuda() {
         <div
           id="ajuda-chat"
           className="ajuda-chat"
+          style={posicaoDoChat(pos)}
           role="dialog"
           aria-labelledby={tituloId}
         >

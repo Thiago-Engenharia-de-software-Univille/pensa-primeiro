@@ -78,6 +78,7 @@ const ATALHOS = [
 ];
 
 function Interruptor({
+  tour,
   ligado,
   aoMudar,
   children,
@@ -86,7 +87,7 @@ function Interruptor({
 }) {
   const id = useId();
   return (
-    <div className="a11y-linha">
+    <div className="a11y-linha" data-tour={tour}>
       <span className="a11y-nome" id={`${id}-nome`}>
         {children}
         {descricao && <span className="a11y-desc">{descricao}</span>}
@@ -134,6 +135,7 @@ export default function Acessibilidade() {
     if (vozPiper) prepararPiper(vozPiper);
   }, [vozPiper]);
   const botaoRef = useRef(null);
+  const abertoPeloTour = useRef(false);
   const painelRef = useRef(null);
   const tituloId = useId();
 
@@ -170,6 +172,24 @@ export default function Acessibilidade() {
 
   useEffect(() => {
     const pedido = (e) => e.detail?.abrir && setAberto(true);
+    // o tour abre o painel para mostrar cada opção (e fecha quando sai dele)
+    const passoDoTour = (e) => {
+      if (e.detail?.alvo === "acessibilidade") {
+        abertoPeloTour.current = true;
+        setAberto(true);
+      } else if (abertoPeloTour.current) {
+        abertoPeloTour.current = false;
+        setAberto(false);
+      }
+    };
+    const fimDoTour = () => {
+      if (abertoPeloTour.current) {
+        abertoPeloTour.current = false;
+        setAberto(false);
+      }
+    };
+    window.addEventListener("pensa:abrir", passoDoTour);
+    window.addEventListener("pensa:tour-fim", fimDoTour);
     const avisoVoz = (e) => {
       setAviso(e.detail);
       setAberto(true);
@@ -180,6 +200,8 @@ export default function Acessibilidade() {
     window.addEventListener("pensa:fala-fim", fim);
     return () => {
       window.removeEventListener("pensa:acessibilidade", pedido);
+      window.removeEventListener("pensa:abrir", passoDoTour);
+      window.removeEventListener("pensa:tour-fim", fimDoTour);
       window.removeEventListener("pensa:aviso-voz", avisoVoz);
       window.removeEventListener("pensa:fala-fim", fim);
     };
@@ -188,9 +210,11 @@ export default function Acessibilidade() {
   // aberto: Esc fecha e devolve o foco; clicar fora fecha
   useEffect(() => {
     if (!aberto) return;
-    painelRef.current
-      ?.querySelector("button, [href]")
-      ?.focus({ preventScroll: true });
+    // com o tour aberto, o foco fica no balão do Parafuso
+    if (!document.querySelector(".tour-balao"))
+      painelRef.current
+        ?.querySelector("button, [href]")
+        ?.focus({ preventScroll: true });
     const tecla = (e) => {
       // Esc dentro da lista de vozes fecha só a lista
       if (
@@ -203,6 +227,7 @@ export default function Acessibilidade() {
       }
     };
     const fora = (e) => {
+      if (e.target.closest?.(".tour")) return; // clique no balão do tour
       if (
         !painelRef.current?.contains(e.target) &&
         !botaoRef.current?.contains(e.target)
@@ -308,6 +333,7 @@ export default function Acessibilidade() {
           )}
 
           <Interruptor
+            tour="a11y-comandos"
             ligado={prefs.voz}
             aoMudar={(v) => {
               setAviso(null);
@@ -343,6 +369,7 @@ export default function Acessibilidade() {
           {fala && (
             <>
               <Interruptor
+                tour="a11y-narrar"
                 ligado={prefs.narrar}
                 aoMudar={(v) => {
                   if (!v) calar();
@@ -356,6 +383,7 @@ export default function Acessibilidade() {
               </Interruptor>
 
               <Interruptor
+                tour="a11y-mouse"
                 ligado={prefs.lerAoPassar}
                 aoMudar={(v) => {
                   if (!v) calar();
@@ -368,7 +396,7 @@ export default function Acessibilidade() {
                 {t("Ler ao passar o mouse")}
               </Interruptor>
 
-              <div className="a11y-linha">
+              <div data-tour="a11y-ouvir" className="a11y-linha">
                 <span className="a11y-nome">
                   {t("Ouvir a página inteira")}
                   <span className="a11y-desc">
@@ -384,7 +412,7 @@ export default function Acessibilidade() {
                 </button>
               </div>
 
-              <div className="a11y-linha a11y-coluna">
+              <div data-tour="a11y-voz" className="a11y-linha a11y-coluna">
                 <span className="a11y-nome">
                   <span id={`${tituloId}-voz`}>{t("Voz")}</span>
                   <span className="a11y-desc">
@@ -484,7 +512,7 @@ export default function Acessibilidade() {
                 )}
               </div>
 
-              <div className="a11y-linha a11y-coluna">
+              <div data-tour="a11y-ritmo" className="a11y-linha a11y-coluna">
                 <label className="a11y-nome" htmlFor={`${tituloId}-ritmo`}>
                   <span>
                     {t("Velocidade da leitura:")}{" "}
@@ -531,7 +559,7 @@ export default function Acessibilidade() {
             </>
           )}
 
-          <div className="a11y-linha">
+          <div data-tour="a11y-tema" className="a11y-linha">
             <span className="a11y-nome" id={`${tituloId}-tema`}>
               {t("Tema")}
             </span>
@@ -555,12 +583,12 @@ export default function Acessibilidade() {
             </div>
           </div>
 
-          <div className="a11y-linha">
+          <div className="a11y-linha a11y-coluna" data-tour="a11y-idioma">
             <span className="a11y-nome">{t("Idioma")}</span>
             <TrocaIdioma />
           </div>
 
-          <div className="a11y-linha">
+          <div data-tour="a11y-tamanho" className="a11y-linha">
             <span className="a11y-nome" id={`${tituloId}-texto`}>
               {t("Tamanho do texto")}
             </span>
@@ -585,6 +613,7 @@ export default function Acessibilidade() {
           </div>
 
           <Interruptor
+            tour="a11y-contraste"
             ligado={prefs.contraste}
             aoMudar={(v) => mudarPreferencia("contraste", v)}
           >
@@ -592,6 +621,7 @@ export default function Acessibilidade() {
           </Interruptor>
 
           <Interruptor
+            tour="a11y-calmo"
             ligado={prefs.calmo}
             aoMudar={(v) => mudarPreferencia("calmo", v)}
             descricao={t("Para as animações do site e dos robôs.")}
@@ -600,6 +630,7 @@ export default function Acessibilidade() {
           </Interruptor>
 
           <Interruptor
+            tour="a11y-parafuso"
             ligado={prefs.parafuso}
             aoMudar={(v) => mudarPreferencia("parafuso", v)}
             descricao={t(
@@ -609,7 +640,7 @@ export default function Acessibilidade() {
             {t("Parafuso explica as telas novas")}
           </Interruptor>
 
-          <details className="a11y-lista">
+          <details data-tour="a11y-atalhos" className="a11y-lista">
             <summary>{t("Atalhos de teclado")}</summary>
             <dl>
               {ATALHOS.map(([tecla, faz]) => (
@@ -623,7 +654,7 @@ export default function Acessibilidade() {
             </dl>
           </details>
 
-          <div className="a11y-rodape">
+          <div className="a11y-rodape" data-tour="a11y-rodape">
             <button
               type="button"
               className="botao secundario"

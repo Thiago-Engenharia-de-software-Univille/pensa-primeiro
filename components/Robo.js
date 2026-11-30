@@ -115,6 +115,10 @@ export default function Robo({ className }) {
     let temporaria = null; // { nome, ate }
     let ultimoMovimento = performance.now();
     let ultimaPosicao = null;
+    // só dá sono em quem usa mouse: no celular/tablet não existe "mouse parado"
+    const temMouse = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    ).matches;
 
     // tontura: soma quanto o mouse girou em volta da cabeça nos últimos segundos
     const VOLTAS_PARA_TONTEAR = 2.5;
@@ -136,7 +140,7 @@ export default function Robo({ className }) {
       if (temporaria && agora < temporaria.ate) nome = temporaria.nome;
       else if (fugindo)
         nome = agora - fugindoDesde > 1800 ? "bravo" : "preocupado";
-      else if (agora - ultimoMovimento > 8000) nome = "sonolento";
+      else if (temMouse && agora - ultimoMovimento > 8000) nome = "sonolento";
       else if (
         mouse &&
         agora - ultimoMovimento > 1200 &&

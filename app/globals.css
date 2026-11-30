@@ -2506,52 +2506,52 @@ html:has(.voz-status) .rodape {
    Modo escuro: segue o sistema (padrão) ou a escolha do painel (data-tema)
    ===================================================================== */
 html[data-tema="escuro"] {
-  --fundo: #151515;
-  --papel: #1f1f1f;
-  --tinta: #ececea;
-  --tinta-suave: #a9a9a6;
-  --linha: #3a3a3a;
-  --vermelho: #ff5c5c;
-  --vermelho-claro: #4a2222;
-  --branco: #262626;
-  --pauta: #34363a;
-  --trilho: #3a3a3a;
-  --desativado: #444444;
-  --desativado-borda: #444444;
-  --desativado-texto: #8f8f8f;
-  --desativado-tinta: #7a7a7a;
-  --codigo: #0e0e0e;
+  --fundo: #23242b;
+  --papel: #2e2f38;
+  --tinta: #f4f2ed;
+  --tinta-suave: #bdbbb5;
+  --linha: #474955;
+  --vermelho: #ff6b5e;
+  --vermelho-claro: #55302f;
+  --branco: #363844;
+  --pauta: #444756;
+  --trilho: #474955;
+  --desativado: #4b4d59;
+  --desativado-borda: #4b4d59;
+  --desativado-texto: #9a9aa3;
+  --desativado-tinta: #85858f;
+  --codigo: #17181d;
   --sobre-tinta: #b3261e;
   /* no escuro, o tom mais claro é o que mais aparece: a escala inverte */
   --serie-1: #ffb1aa;
-  --serie-2: #ff5c5c;
-  --serie-3: #a3231b;
-  --sombra: rgba(0, 0, 0, 0.5);
+  --serie-2: #ff6b5e;
+  --serie-3: #b8342b;
+  --sombra: rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   html:not([data-tema="claro"]) {
-    --fundo: #151515;
-    --papel: #1f1f1f;
-    --tinta: #ececea;
-    --tinta-suave: #a9a9a6;
-    --linha: #3a3a3a;
-    --vermelho: #ff5c5c;
-    --vermelho-claro: #4a2222;
-    --branco: #262626;
-    --pauta: #34363a;
-    --trilho: #3a3a3a;
-    --desativado: #444444;
-    --desativado-borda: #444444;
-    --desativado-texto: #8f8f8f;
-    --desativado-tinta: #7a7a7a;
-    --codigo: #0e0e0e;
+    --fundo: #23242b;
+    --papel: #2e2f38;
+    --tinta: #f4f2ed;
+    --tinta-suave: #bdbbb5;
+    --linha: #474955;
+    --vermelho: #ff6b5e;
+    --vermelho-claro: #55302f;
+    --branco: #363844;
+    --pauta: #444756;
+    --trilho: #474955;
+    --desativado: #4b4d59;
+    --desativado-borda: #4b4d59;
+    --desativado-texto: #9a9aa3;
+    --desativado-tinta: #85858f;
+    --codigo: #17181d;
     --sobre-tinta: #b3261e;
     --serie-1: #ffb1aa;
-    --serie-2: #ff5c5c;
-    --serie-3: #a3231b;
-    --sombra: rgba(0, 0, 0, 0.5);
+    --serie-2: #ff6b5e;
+    --serie-3: #b8342b;
+    --sombra: rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
 }
@@ -2593,34 +2593,471 @@ html[data-contraste][data-tema="escuro"] {
   font-weight: 500;
 }
 
-/* ---------- PT | EN ---------- */
+/* ---------- idioma: dois cartões ---------- */
 .troca-idioma {
-  display: inline-flex;
-  padding: 3px;
-  border: 1px solid var(--linha);
-  border-radius: 999px;
-  background: var(--papel);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
 .troca-idioma button {
-  min-width: 34px;
-  padding: 4px 9px;
-  border: none;
-  border-radius: 999px;
-  background: none;
-  color: var(--tinta-suave);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--linha);
+  border-radius: 12px;
+  background: var(--papel);
+  color: var(--tinta);
   font: inherit;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 0.92rem;
+  font-weight: 500;
   cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
 }
 
 .troca-idioma button:hover {
-  color: var(--tinta);
+  border-color: var(--tinta);
+  transform: translateY(-1px);
 }
 
-.troca-idioma button[aria-pressed="true"] {
-  background: var(--tinta);
-  color: var(--papel);
+.troca-idioma-sigla {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--fundo);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.troca-idioma button[aria-checked="true"] {
+  border-color: var(--vermelho);
+  background: color-mix(in srgb, var(--vermelho) 10%, var(--papel));
+}
+
+.troca-idioma button[aria-checked="true"] .troca-idioma-sigla {
+  background: var(--vermelho);
+  color: #fff;
+}
+
+/* =====================================================================
+   Topo: sol/lua, menu hambúrguer e o painel do menu
+   ===================================================================== */
+.topo-direita {
+  gap: 10px 14px;
+}
+
+/* botões redondos só com símbolo (sol/lua e hambúrguer) */
+.tema-botao,
+.hamburguer {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--linha);
+  border-radius: 50%;
+  background: var(--papel);
+  color: var(--tinta);
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    transform 0.2s;
+}
+
+.tema-botao:hover,
+.hamburguer:hover {
+  border-color: var(--tinta);
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.hamburguer:hover {
+  transform: scale(1.05);
+}
+
+.tema-botao:active,
+.hamburguer:active {
+  transform: scale(0.92);
+}
+
+/* --- sol ↔ lua --- */
+.tema-astro {
+  fill: currentColor;
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transition: transform 0.5s cubic-bezier(0.5, 1.6, 0.4, 1);
+}
+
+.tema-sombra {
+  transition:
+    cx 0.5s cubic-bezier(0.5, 1.4, 0.4, 1),
+    cy 0.5s cubic-bezier(0.5, 1.4, 0.4, 1);
+}
+
+.tema-raios {
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform-box: view-box;
+  transform-origin: 16px 16px;
+  transition:
+    transform 0.5s cubic-bezier(0.5, 1.4, 0.4, 1),
+    opacity 0.3s;
+}
+
+.tema-botao .tema-astro {
+  color: #f5a623; /* sol amarelinho */
+}
+
+.tema-botao .tema-raios {
+  color: #f5a623;
+}
+
+.tema-botao.escuro .tema-astro {
+  transform: scale(1.55); /* a lua é maior */
+  color: #e9e6ff;
+}
+
+.tema-botao.escuro .tema-sombra {
+  cx: 21px;
+  cy: 10px;
+}
+
+.tema-botao.escuro .tema-raios {
+  transform: rotate(90deg) scale(0.3);
+  opacity: 0;
+}
+
+/* --- hambúrguer → X --- */
+.hamburguer-linhas {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 14px;
+}
+
+.hamburguer-linhas span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2.2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.35s cubic-bezier(0.6, -0.4, 0.3, 1.5),
+    opacity 0.2s,
+    width 0.3s,
+    top 0.35s;
+}
+
+.hamburguer-linhas span:nth-child(1) {
+  top: 0;
+}
+.hamburguer-linhas span:nth-child(2) {
+  top: 6px;
+  width: 70%;
+}
+.hamburguer-linhas span:nth-child(3) {
+  top: 12px;
+}
+
+.hamburguer:hover .hamburguer-linhas span:nth-child(2) {
+  width: 100%;
+}
+
+.hamburguer.aberto {
+  border-color: var(--vermelho);
+  background: var(--vermelho);
+  color: #fff;
+}
+
+.hamburguer.aberto .hamburguer-linhas span:nth-child(1) {
+  top: 6px;
+  transform: rotate(45deg);
+}
+
+.hamburguer.aberto .hamburguer-linhas span:nth-child(2) {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.hamburguer.aberto .hamburguer-linhas span:nth-child(3) {
+  top: 6px;
+  transform: rotate(-45deg);
+}
+
+/* --- painel do menu --- */
+.menu-principal {
+  position: relative;
+}
+
+.menu-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 69;
+  background: color-mix(in srgb, var(--tinta) 18%, transparent);
+  backdrop-filter: blur(2px);
+  animation: aparece 0.2s ease both;
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+  }
+}
+
+.menu-painel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 12px);
+  z-index: 70;
+  display: grid;
+  gap: 16px;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px);
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid var(--linha);
+  border-radius: 20px;
+  background: var(--papel);
+  box-shadow:
+    0 24px 60px var(--sombra),
+    0 2px 0 var(--linha);
+  transform-origin: top right;
+  animation: menu-entra 0.32s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+
+@keyframes menu-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.94);
+  }
+}
+
+.menu-paginas {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-paginas li {
+  animation: item-entra 0.35s cubic-bezier(0.3, 1.2, 0.5, 1) both;
+  animation-delay: calc(var(--i) * 40ms + 60ms);
+}
+
+@keyframes item-entra {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+}
+
+.menu-paginas a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  color: var(--tinta);
+  text-decoration: none;
+  transition: background 0.15s;
+}
+
+.menu-paginas a svg {
+  flex-shrink: 0;
+  padding: 7px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--fundo);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.menu-paginas a:hover {
+  background: var(--fundo);
+}
+
+.menu-paginas a:hover svg,
+.menu-paginas a[aria-current="page"] svg {
+  background: var(--vermelho);
+  color: #fff;
+}
+
+.menu-paginas a span {
+  display: grid;
+}
+
+.menu-paginas strong {
+  font-weight: 600;
+}
+
+.menu-paginas small {
+  font-size: 0.8rem;
+  color: var(--tinta-suave);
+}
+
+.menu-paginas a[aria-current="page"] strong::after {
+  content: " •";
+  color: var(--vermelho);
+}
+
+.menu-grupo {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.menu-rotulo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.menu-segmento {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--fundo);
+}
+
+.menu-segmento button {
+  padding: 7px 6px;
+  border: none;
+  border-radius: 9px;
+  background: none;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.menu-segmento button[aria-checked="true"] {
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 600;
+  box-shadow: 0 1px 3px var(--sombra);
+}
+
+.menu-acoes button {
+  padding: 9px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.menu-acoes button:hover {
+  border-color: var(--tinta);
+  background: var(--fundo);
+}
+
+.menu-acoes .menu-mega {
+  border-color: var(--vermelho);
+  background: color-mix(in srgb, var(--vermelho) 10%, transparent);
+  font-weight: 600;
+}
+
+.menu-rodape {
+  padding-top: 10px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.85rem;
+  color: var(--tinta-suave);
+  text-align: center;
+}
+
+/* menu de páginas no topo: só no computador (no celular, fica dentro do hambúrguer) */
+@media (max-width: 860px) {
+  .topo .menu {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .topo {
+    flex-wrap: nowrap;
+  }
+  .topo-direita {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .marca {
+    font-size: 1.05rem;
+  }
+  /* Acessibilidade vira só o símbolo */
+  .a11y-botao {
+    width: 42px;
+    height: 42px;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+  }
+  .a11y-botao-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .a11y-ponto {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+  }
+  .menu-painel {
+    position: fixed;
+    top: 76px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+/* botão de dúvidas arrastável */
+.ajuda-botao {
+  touch-action: none;
+  cursor: grab;
+}
+
+.ajuda-botao:active {
+  cursor: grabbing;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-painel,
+  .menu-paginas li,
+  .menu-fundo,
+  .tema-astro,
+  .tema-raios,
+  .tema-sombra,
+  .hamburguer-linhas span {
+    animation: none !important;
+    transition: none !important;
+  }
 }

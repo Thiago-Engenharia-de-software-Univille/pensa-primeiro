@@ -44,13 +44,69 @@ function marcarVisto(id) {
   } catch {}
 }
 
+// o primeiro elemento VISÍVEL (o mesmo link pode estar no topo e dentro do menu)
 function achar(seletor) {
-  const el = document.querySelector(seletor);
-  return el && el.getClientRects().length ? el : null;
+  return (
+    [...document.querySelectorAll(seletor)].find(
+      (el) => el.getClientRects().length,
+    ) ?? null
+  );
 }
+
+const DENTRO_DE_PAINEL = ".a11y-painel, .menu-painel, .ajuda-chat";
 
 const FOLGA = 8; // espaço em volta do destaque
 const MARGEM = 16; // distância mínima da borda da tela
+
+// mostra o alvo na tela e acompanha rolagem/redimensionamento; devolve a limpeza
+function acompanhar(passo, setTela, setRet) {
+  const medir = () => {
+    setTela({ l: window.innerWidth, a: window.innerHeight });
+    const el = passo.alvo && achar(passo.alvo);
+    if (!el) return setRet(null);
+    const r = el.getBoundingClientRect();
+    setRet({ x: r.left, y: r.top, l: r.width, a: r.height });
+  };
+  const el = passo.alvo && achar(passo.alvo);
+  if (el && el.closest(DENTRO_DE_PAINEL)) {
+    // dentro de um painel que rola sozinho: só traz o item para a parte visível dele
+    el.scrollIntoView({
+      block: "nearest",
+      behavior: movimentoReduzido() ? "auto" : "smooth",
+    });
+  } else if (el) {
+    const r = el.getBoundingClientRect();
+    const comportamento = movimentoReduzido() ? "auto" : "smooth";
+    // alvo alto (textarea, robô): topo dele perto do alto da tela, sobra espaço para o balão
+    if (r.height > window.innerHeight * 0.3)
+      window.scrollTo({
+        top: window.scrollY + r.top - 90,
+        behavior: comportamento,
+      });
+    else el.scrollIntoView({ block: "center", behavior: comportamento });
+  }
+  medir();
+  let quadro;
+  const agendar = () => {
+    cancelAnimationFrame(quadro);
+    quadro = requestAnimationFrame(medir);
+  };
+  const t1 = setTimeout(medir, 380);
+  window.addEventListener("scroll", agendar, { passive: true });
+  window.addEventListener("resize", agendar);
+  // os painéis rolam por dentro: acompanha a rolagem deles também
+  document.addEventListener("scroll", agendar, {
+    passive: true,
+    capture: true,
+  });
+  return () => {
+    clearTimeout(t1);
+    cancelAnimationFrame(quadro);
+    window.removeEventListener("scroll", agendar);
+    window.removeEventListener("resize", agendar);
+    document.removeEventListener("scroll", agendar, { capture: true });
+  };
+}
 
 export default function Tour({
   id,
@@ -73,18 +129,23 @@ export default function Tour({
 
   const abrir = useCallback(
     (outros) => {
+      // passos que abrem um menu/painel aparecem depois de abrir: não dá para checar agora
       const existentes = (outros ?? passos).filter(
-        (p) => !p.alvo || achar(p.alvo),
+        (p) => !p.alvo || p.abrir || achar(p.alvo),
       );
       if (!existentes.length) return;
+      // um tour de cada vez: avisa os outros para fecharem
+      window.dispatchEvent(new CustomEvent("pensa:tour-abrindo", { detail: { id } }));
       focoAntes.current = document.activeElement;
       setPulando(false);
       setIndice(0);
       setLista(existentes);
     },
-    [passos],
+    [passos, id],
   );
 
+  const direcao = useRef(1);
+  const fecharRef = useRef(() => {});
   const fechar = useCallback(() => {
     marcarVisto(id);
     calar();
@@ -94,6 +155,21 @@ export default function Tour({
     if (antes && document.contains(antes))
       antes.focus?.({ preventScroll: true });
     window.dispatchEvent(new CustomEvent("pensa:tour-fim", { detail: { id } }));
+  }, [id]);
+  useEffect(() => {
+    fecharRef.current = fechar;
+  }, [fechar]);
+
+  // outro tour abriu: este sai de cena
+  useEffect(() => {
+    const outro = (e) => {
+      if (e.detail?.id !== id) {
+        setLista(null);
+        setRet(null);
+      }
+    };
+    window.addEventListener("pensa:tour-abrindo", outro);
+    return () => window.removeEventListener("pensa:tour-abrindo", outro);
   }, [id]);
 
   // primeira visita: abre sozinho (depois do outro tour, se houver)
@@ -126,44 +202,46 @@ export default function Tour({
 
   const passo = lista?.[indice];
 
-  // leva o alvo para a tela e acompanha rolagem/redimensionamento
+  // leva o alvo para a tela e acompanha rolagem/redimensionamento.
+  // Antes, abre o que o passo pedir (menu, painel de acessibilidade, chat) e espera o
+  // alvo aparecer; se ele não existir nesta tela, pula o passo.
   useEffect(() => {
     if (!passo) return;
-    const medir = () => {
-      setTela({ l: window.innerWidth, a: window.innerHeight });
-      const el = passo.alvo && achar(passo.alvo);
-      if (!el) return setRet(null);
-      const r = el.getBoundingClientRect();
-      setRet({ x: r.left, y: r.top, l: r.width, a: r.height });
+    // "seNecessario": só abre o menu se o alvo não estiver visível FORA dele (no celular,
+    // os links do topo só existem dentro do menu)
+    const jaVisivel =
+      passo.alvo &&
+      [...document.querySelectorAll(passo.alvo)].some(
+        (el) => el.getClientRects().length && !el.closest(".menu-painel"),
+      );
+    const abrirAgora =
+      passo.abrir && !(passo.seNecessario && jaVisivel) ? passo.abrir : null;
+    window.dispatchEvent(
+      new CustomEvent("pensa:abrir", { detail: { alvo: abrirAgora } }),
+    );
+    let cancelado = false;
+    let limpar = () => {};
+    const inicio = performance.now();
+    const esperar = () => {
+      if (cancelado) return;
+      if (!passo.alvo || achar(passo.alvo)) {
+        limpar = acompanhar(passo, setTela, setRet);
+        return;
+      }
+      if (performance.now() - inicio < 1500)
+        return void setTimeout(esperar, 80);
+      // não apareceu: segue na mesma direção (ou termina)
+      const proximoIndice = indice + direcao.current;
+      if (proximoIndice < 0 || proximoIndice >= lista.length)
+        fecharRef.current();
+      else setIndice(proximoIndice);
     };
-    const el = passo.alvo && achar(passo.alvo);
-    if (el) {
-      const r = el.getBoundingClientRect();
-      const comportamento = movimentoReduzido() ? "auto" : "smooth";
-      // alvo alto (textarea, robô): topo dele perto do alto da tela, sobra espaço para o balão
-      if (r.height > window.innerHeight * 0.3)
-        window.scrollTo({
-          top: window.scrollY + r.top - 90,
-          behavior: comportamento,
-        });
-      else el.scrollIntoView({ block: "center", behavior: comportamento });
-    }
-    medir();
-    let quadro;
-    const agendar = () => {
-      cancelAnimationFrame(quadro);
-      quadro = requestAnimationFrame(medir);
-    };
-    const t1 = setTimeout(medir, 380);
-    window.addEventListener("scroll", agendar, { passive: true });
-    window.addEventListener("resize", agendar);
+    setTimeout(esperar, abrirAgora ? 120 : 0);
     return () => {
-      clearTimeout(t1);
-      cancelAnimationFrame(quadro);
-      window.removeEventListener("scroll", agendar);
-      window.removeEventListener("resize", agendar);
+      cancelado = true;
+      limpar();
     };
-  }, [passo]);
+  }, [passo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // foco no botão principal a cada passo (teclado e leitor de tela já começam ali)
   useEffect(() => {
@@ -183,8 +261,15 @@ export default function Tour({
     mudarPreferencia("parafuso", false); // volta a ligar em Acessibilidade
     fechar();
   };
-  const proximo = () => (ultimo ? fechar() : setIndice(indice + 1));
-  const anterior = () => indice > 0 && setIndice(indice - 1);
+  const proximo = () => {
+    direcao.current = 1;
+    if (ultimo) fechar();
+    else setIndice(indice + 1);
+  };
+  const anterior = () => {
+    direcao.current = -1;
+    if (indice > 0) setIndice(indice - 1);
+  };
 
   function teclas(e) {
     if (e.key === "Escape") {
@@ -328,6 +413,17 @@ export default function Tour({
                   fechar();
                   if (a.href) router.push(a.href);
                   a.aoClicar?.();
+                  // encadeia outro tour (ex.: "Ver o mega tour" no fim do tour geral)
+                  if (a.tour)
+                    setTimeout(
+                      () =>
+                        window.dispatchEvent(
+                          new CustomEvent("pensa:tour", {
+                            detail: { id: a.tour },
+                          }),
+                        ),
+                      60,
+                    );
                 }}
               >
                 {t(a.rotulo)}

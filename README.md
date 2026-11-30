@@ -76,6 +76,10 @@ Botão **Acessibilidade** no topo de todas as páginas:
 
 O servidor repete os filtros, só repassa o texto da IA quando o assunto é o site e descarta respostas longas, com código ou com listas. Os limites são os mesmos da conferência.
 
+**Topo:** sol/lua para trocar o tema e o menu hambúrguer (as linhas viram um X), com as páginas, o idioma, o tema, a acessibilidade, as dúvidas e os tours. No celular, as páginas ficam só no menu. O botão de dúvidas pode ser arrastado (ou movido com Alt + setas) e guarda a posição.
+
+**Tour da acessibilidade e mega tour:** o Parafuso abre o painel de Acessibilidade e explica cada opção. O mega tour passa pelo site, pelo topo, pelo menu por dentro e pela acessibilidade inteira. Os passos podem pedir para abrir o menu ou o painel (`abrir` em `lib/tours.js`).
+
 **Tours do Parafuso:** cada tela tem o seu (início, lista de perguntas, pergunta, dicas, Confira a IA e Painel). "Pular tour" pergunta se é para pular só aquela tela ou todos (dá para religar em Acessibilidade).
 
 **Tour do Parafuso:** na primeira visita, o robozinho da manutenção explica o site em balões (`lib/tours.js`). Na primeira pergunta aberta, ele explica o passo a passo do estudo. Dá para chamá-lo de novo pelo painel ou dizendo "tour".

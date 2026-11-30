@@ -27,7 +27,7 @@ export function mudarIdioma(idioma, router) {
   router.refresh(); // o servidor desenha de novo no idioma novo
 }
 
-/** Botões PT | EN (no topo). */
+/** Escolha de idioma: dois cartões ("PT Português" / "EN English"). */
 export function TrocaIdioma({ className = "" }) {
   const idioma = useIdioma();
   const router = useRouter();
@@ -35,21 +35,24 @@ export function TrocaIdioma({ className = "" }) {
   return (
     <div
       className={`troca-idioma ${className}`}
-      role="group"
+      role="radiogroup"
       aria-label="Idioma / Language"
     >
       {Object.entries(IDIOMAS).map(([id, nome]) => (
         <button
           key={id}
           type="button"
+          role="radio"
           lang={id === "en" ? "en" : "pt-BR"}
-          aria-pressed={idioma === id}
-          aria-label={nome}
+          aria-checked={idioma === id}
           onClick={() =>
             idioma !== id && iniciar(() => mudarIdioma(id, router))
           }
         >
-          {id.toUpperCase()}
+          <span className="troca-idioma-sigla" aria-hidden="true">
+            {id.toUpperCase()}
+          </span>
+          {nome}
         </button>
       ))}
     </div>
