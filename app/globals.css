@@ -1655,3 +1655,25 @@ html[data-calmo] *::after {
 html:has(.voz-status) .rodape {
   padding-bottom: 110px;
 }
+
+.a11y-coluna {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.a11y-voz {
+  display: flex;
+  gap: 8px;
+}
+
+.a11y-select {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.9rem;
+}

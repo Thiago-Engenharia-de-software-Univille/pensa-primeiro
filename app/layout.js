@@ -5,6 +5,7 @@ import Acessibilidade from "@/components/Acessibilidade";
 import CabecaRobo from "@/components/CabecaRobo";
 import ComandosVoz from "@/components/ComandosVoz";
 import Menu from "@/components/Menu";
+import Narrador from "@/components/Narrador";
 import Tour from "@/components/Tour";
 import Voltar from "@/components/Voltar";
 import { SCRIPT_INICIAL } from "@/lib/acessibilidadeInicio";
@@ -62,6 +63,7 @@ export default function RootLayout({ children }) {
           </a>
         </footer>
         <ComandosVoz />
+        <Narrador />
         <Tour id="geral" passos={TOUR_GERAL} />
       </body>
     </html>

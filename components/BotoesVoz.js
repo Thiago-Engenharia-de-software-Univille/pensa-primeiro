@@ -82,7 +82,7 @@ export function Ditado({ aoTexto, campo = "o campo", className = "" }) {
         <IconeMicrofone />
         {ouvindo ? "Parar de ditar" : "Ditar"}
       </button>
-      <span className="ditado-estado" role="status">
+      <span className="ditado-estado" role="status" data-nao-narrar>
         {ouvindo ? (parcial ? `“${parcial}”` : "Pode falar…") : erro}
       </span>
     </span>

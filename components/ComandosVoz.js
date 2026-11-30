@@ -269,16 +269,16 @@ export default function ComandosVoz() {
     <div className="voz-status">
       <span className={`voz-ponto ${estado.ouvindo ? "ouvindo" : ""}`} aria-hidden="true" />
       <div className="voz-textos" role="status">
-        <span className="voz-titulo">
+        <span className="voz-titulo" data-nao-narrar>
           {estado.ouvindo ? "Ouvindo…" : "Microfone pausado"}
           <span className="voz-dica"> diga “ajuda”</span>
         </span>
         {estado.parcial ? (
-          <span className="voz-ouvi">“{estado.parcial}”</span>
+          <span className="voz-ouvi" data-nao-narrar>“{estado.parcial}”</span>
         ) : (
           estado.resposta && (
             <>
-              <span className="voz-ouvi">“{estado.ouvi}”</span>
+              <span className="voz-ouvi" data-nao-narrar>“{estado.ouvi}”</span>
               <span className="voz-resposta">{estado.resposta}</span>
             </>
           )

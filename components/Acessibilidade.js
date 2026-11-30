@@ -1,11 +1,32 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
-import { aplicar, mudarPreferencia, TAMANHOS, usePreferencias } from "@/lib/acessibilidade";
-import { calar, falar, suportaFalar, suportaOuvir, textoParaLer } from "@/lib/voz";
+import { aplicar, mudarPreferencia, TAMANHOS, usePreferencias, VELOCIDADES } from "@/lib/acessibilidade";
+import { calar, falar, suportaFalar, suportaOuvir, textoParaLer, vozesPortuguesas, vozNatural } from "@/lib/voz";
 import { COMANDOS } from "./ComandosVoz";
 
 const nada = () => () => {};
+
+// lista de vozes do navegador (chega aos poucos: o Chrome avisa com "voiceschanged")
+let vozesCache = [];
+let vozesChave = "";
+function lerVozes() {
+  const vozes = vozesPortuguesas();
+  const chave = vozes.map((v) => v.name).join("|");
+  if (chave !== vozesChave) {
+    vozesChave = chave;
+    vozesCache = vozes;
+  }
+  return vozesCache;
+}
+function assinarVozes(avisar) {
+  if (!suportaFalar()) return () => {};
+  window.speechSynthesis.addEventListener("voiceschanged", avisar);
+  return () => window.speechSynthesis.removeEventListener("voiceschanged", avisar);
+}
+const SEM_VOZES = [];
+
+const TESTE = "Oi! Eu sou o Parafuso. É com esta voz que eu vou ler o site para você. Bora estudar?";
 
 const ATALHOS = [
   ["Tab / Shift+Tab", "anda pelos botões e links"],
@@ -47,6 +68,7 @@ export default function Acessibilidade() {
   const [aviso, setAviso] = useState(null);
   const ouve = useSyncExternalStore(nada, suportaOuvir, () => true);
   const fala = useSyncExternalStore(nada, suportaFalar, () => true);
+  const vozes = useSyncExternalStore(assinarVozes, lerVozes, () => SEM_VOZES);
   const botaoRef = useRef(null);
   const painelRef = useRef(null);
   const tituloId = useId();
@@ -169,6 +191,7 @@ export default function Acessibilidade() {
             aoMudar={(v) => {
               setAviso(null);
               mudarPreferencia("voz", v);
+              if (v && !prefs.narrar) mudarPreferencia("narrar", true);
             }}
             desativado={!ouve}
             descricao={
@@ -195,15 +218,87 @@ export default function Acessibilidade() {
           )}
 
           {fala && (
-            <div className="a11y-linha">
-              <span className="a11y-nome">
-                Ler a página em voz alta
-                <span className="a11y-desc">Lê o conteúdo desta tela.</span>
-              </span>
-              <button type="button" className="botao secundario a11y-acao" onClick={lerPagina}>
-                {lendo ? "Parar" : "Ouvir"}
-              </button>
-            </div>
+            <>
+              <Interruptor
+                ligado={prefs.narrar}
+                aoMudar={(v) => {
+                  if (!v) calar();
+                  mudarPreferencia("narrar", v);
+                }}
+                descricao="Fala sozinho o que aparece: página nova, retorno da conferência, dicas e o tour."
+              >
+                Narrar tudo em voz alta
+              </Interruptor>
+
+              <div className="a11y-linha">
+                <span className="a11y-nome">
+                  Ler esta página agora
+                  <span className="a11y-desc">Lê todo o conteúdo da tela, do começo.</span>
+                </span>
+                <button type="button" className="botao secundario a11y-acao" onClick={lerPagina}>
+                  {lendo ? "Parar" : "Ouvir"}
+                </button>
+              </div>
+
+              <div className="a11y-linha a11y-coluna">
+                <label className="a11y-nome" htmlFor={`${tituloId}-voz`}>
+                  Voz
+                  <span className="a11y-desc">
+                    As vozes vêm do seu navegador. As marcadas como “mais natural” soam mais humanas. No
+                    Edge, procure as “Natural” (Francisca, Thalita, Antonio).
+                  </span>
+                </label>
+                <div className="a11y-voz">
+                  <select
+                    id={`${tituloId}-voz`}
+                    className="a11y-select"
+                    value={prefs.vozNome}
+                    onChange={(e) => mudarPreferencia("vozNome", e.target.value)}
+                  >
+                    <option value="">Automática (a mais natural)</option>
+                    {vozes.map((v) => (
+                      <option key={v.name} value={v.name}>
+                        {v.name.replace(/^(Microsoft|Google)\s+/, "").replace(/\s*-\s*Portuguese.*$/, "")}
+                        {vozNatural(v) ? " · mais natural" : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    className="botao secundario a11y-acao"
+                    onClick={() => {
+                      falar(TESTE);
+                      setLendo(true);
+                    }}
+                  >
+                    Testar
+                  </button>
+                </div>
+              </div>
+
+              <div className="a11y-linha">
+                <span className="a11y-nome" id={`${tituloId}-ritmo`}>
+                  Velocidade da fala
+                </span>
+                <div className="a11y-tamanhos" role="radiogroup" aria-labelledby={`${tituloId}-ritmo`}>
+                  {Object.entries(VELOCIDADES).map(([id, [nome]]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={prefs.velocidade === id}
+                      className={prefs.velocidade === id ? "ativo" : ""}
+                      onClick={() => {
+                        mudarPreferencia("velocidade", id);
+                        falar(nome === "Normal" ? "Velocidade normal." : `Velocidade ${nome.toLowerCase()}.`);
+                      }}
+                    >
+                      {nome}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
 
           <div className="a11y-linha">

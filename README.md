@@ -53,6 +53,8 @@ Botão **Acessibilidade** no topo de todas as páginas:
 
 - **Comandos de voz:** fale o texto de qualquer botão ou link ("conferir minha resposta", "abrir dica 1", "painel") e ele é apertado. Também dá para dizer "escrever …", "ler a pergunta", "descer", "opção 2", "voltar" e "ajuda". Usa a Web Speech API: no Chrome e no Edge, o reconhecimento é o do Google. É grátis e não precisa de chave, mas não funciona no Firefox.
 - **Ditar** (microfone) nos campos de texto e **Ouvir** (leitura em voz alta) na pergunta e no Confira a IA.
+- **Narrar tudo em voz alta:** lê sozinho o que aparece, como um leitor de tela: página nova, retorno da conferência, dicas, balões do tour e respostas dos comandos de voz. Liga junto com os comandos de voz.
+- **Voz e velocidade:** a escolha automática pega a voz mais natural do navegador (vozes "Natural" do Edge, Google no Chrome, Luciana no Mac/iPhone). O texto é lido frase a frase, para ter pausas naturais.
 - Tamanho do texto, alto contraste e menos animação, guardados no navegador e aplicados antes de a página aparecer.
 - Teclado: link "Pular para o conteúdo", foco sempre visível, Esc fecha painel e tour, atalhos listados no painel.
 - Leitor de tela: menu com `aria-current`, dicas dos botões como `aria-description`, dicas e resultados anunciados (`aria-live`).
