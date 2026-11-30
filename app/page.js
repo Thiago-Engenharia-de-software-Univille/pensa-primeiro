@@ -53,11 +53,11 @@ const ferramentas = [
 const etapasTrabalho = [
   [
     "Escolha do problema",
-    "Entre cinco problemas do dia a dia, a dependência da IA nos estudos foi o que mais apareceu na nossa rotina.",
+    "Entre cinco problemas do dia a dia, a dependência da IA nos estudos foi o que mais apareceu na rotina de quem estuda.",
   ],
   [
     "Matriz CSD",
-    "Separamos o que tínhamos de certeza, o que supúnhamos e o que ainda queríamos descobrir.",
+    "O que era certeza, o que era suposição e o que ainda faltava descobrir, cada um no seu lugar.",
   ],
   [
     "Entrevistas",
@@ -142,7 +142,7 @@ export default async function Inicio() {
           <h2 id="ferramentas">{t("O que dá para fazer aqui?")}</h2>
           <p className={styles.nota}>
             {t(
-              "É um protótipo: as dicas foram escritas pelo grupo para simular como a IA responderia.",
+              "É um protótipo: as dicas foram escritas por Thiago W. para simular como a IA responderia.",
             )}
           </p>
         </div>

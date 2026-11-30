@@ -156,7 +156,7 @@ export default async function Sobre() {
       </section>
 
       <section className={styles.secao}>
-        <h2>{t("O que sabíamos, supúnhamos e queríamos descobrir")}</h2>
+        <h2>{t("Certezas, suposições e dúvidas")}</h2>
         <div className={styles.csd}>
           {csd.map((col) => (
             <div key={col.titulo}>
@@ -175,7 +175,7 @@ export default async function Sobre() {
         <h2>{t("Como o site responde a isso")}</h2>
         <p className={styles.texto}>
           {t(
-            "Nosso público são estudantes do ensino médio e da graduação, de 15 a 25 anos, que já usam IA para estudar. A ideia não é proibir a ferramenta, e sim mudar a ordem: primeiro a pessoa pensa, depois a IA ajuda.",
+            "O público são estudantes do ensino médio e da graduação, de 15 a 25 anos, que já usam IA para estudar. A ideia não é proibir a ferramenta, e sim mudar a ordem: primeiro a pessoa pensa, depois a IA ajuda.",
           )}
         </p>
         <dl className={styles.respostas}>

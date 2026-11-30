@@ -2,12 +2,12 @@
 
 > Uma IA de estudos que ajuda o aluno a pensar, em vez de entregar a resposta pronta.
 
-Este documento descreve o site/sistema que o grupo vai desenvolver a partir da pesquisa apresentada em
+Este documento descreve o site/sistema desenvolvido a partir da pesquisa apresentada em
 **Desinteligência Humana** (IA × IHC — Engenharia de Software, Univille 2026).
 
 > **Escopo atual: protótipo simples.** Não é um sistema completo. Estão implementadas 5 telas: Início, Estudar
 > (6 perguntas de exemplo com verificador de respostas, e pergunta livre com dicas de método), Confira a IA (4 rodadas), Painel e Sobre. As
-> dicas foram escritas pelo grupo para simular a IA. A integração com uma IA de verdade fica como ideia futura.
+> dicas foram escritas à mão para simular a IA. A integração com uma IA de verdade fica como ideia futura.
 
 ---
 
@@ -19,9 +19,9 @@ A pesquisa mostrou que o problema não é **usar** IA nos estudos, e sim usá-la
   sobre como usá-la (TIC Educação 2024, Cetic.br).
 - Gerlich (2025) encontrou relação entre o uso frequente de IA e notas mais baixas em pensamento crítico,
   pior na faixa de 17 a 25 anos.
-- Nas nossas suposições (matriz CSD): alunos dependem da ferramenta e aceitam respostas sem verificar.
+- Nas suposições da matriz CSD: alunos dependem da ferramenta e aceitam respostas sem verificar.
 
-O **Pensa Primeiro** responde a uma das dúvidas da nossa matriz CSD:
+O **Pensa Primeiro** responde a uma das dúvidas da matriz CSD:
 
 > *"Como a IA poderia ajudar os estudantes a pensar por conta própria?"*
 

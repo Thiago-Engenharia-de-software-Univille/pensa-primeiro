@@ -336,7 +336,7 @@ export default function Estudo() {
         <h1 className={styles.titulo}>{t("O que você quer estudar?")}</h1>
         <p className={styles.nota}>
           {t(
-            "As dicas foram escritas pelo grupo para simular a IA. A conferência das respostas usa a IA de verdade.",
+            "As dicas foram escritas por Thiago W. para simular a IA. A conferência das respostas usa a IA de verdade.",
           )}
         </p>
         <div data-ajuda="nivel">

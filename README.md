@@ -4,7 +4,7 @@ Protótipo do trabalho de IHC (IA × IHC, Engenharia de Software, Univille 2026)
 tentativa do aluno antes de ajudar e libera dicas aos poucos. Nasceu da pesquisa da apresentação
 **Desinteligência Humana**.
 
-As dicas são simuladas (escritas pelo grupo em `lib/perguntas.js`) e o histórico fica no `localStorage`.
+As dicas são simuladas (escritas à mão em `lib/perguntas.js`) e o histórico fica no `localStorage`.
 
 ## Rodar
 
@@ -23,7 +23,7 @@ Abra http://localhost:3000.
 | `/estudar` | Escolhe a pergunta (ou escreve a sua) → escreve a tentativa → abre dicas uma por vez → resultado |
 | `/confira` | Confira a IA: achar a frase errada em respostas que parecem certas |
 | `/painel` | % resolvido sem ver a resposta, contagem por resultado, últimas perguntas e senso crítico |
-| `/sobre` | A pesquisa por trás do site: problema, dados, matriz CSD, grupo e referências |
+| `/sobre` | A pesquisa por trás do site: problema, dados, matriz CSD, autor e referências |
 
 Documentação completa: [`docs/pensa-primeiro.md`](docs/pensa-primeiro.md).
 

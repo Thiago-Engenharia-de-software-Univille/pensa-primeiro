@@ -331,7 +331,7 @@ export default function Confira() {
           </ul>
           <p>
             {t(
-              "Na pesquisa, uma das nossas suposições era que muitos estudantes aceitam a resposta da IA sem conferir. Conferir é um hábito: quanto mais você faz, mais rápido fica.",
+              "Na pesquisa, uma das suposições era que muitos estudantes aceitam a resposta da IA sem conferir. Conferir é um hábito: quanto mais você faz, mais rápido fica.",
             )}
           </p>
           <div className="acoes">
