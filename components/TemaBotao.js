@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { mudarPreferencia, usePreferencias } from "@/lib/acessibilidade";
+import { usePreferencias, trocarTema } from "@/lib/acessibilidade";
 import { useT } from "./Idioma";
 
 // Sol ↔ lua: troca entre tema claro e escuro com um toque.
@@ -29,7 +29,7 @@ export default function TemaBotao({ className = "" }) {
     <button
       type="button"
       className={`tema-botao ${escuro ? "escuro" : ""} ${className}`}
-      onClick={() => mudarPreferencia("tema", escuro ? "claro" : "escuro")}
+      onClick={(e) => trocarTema(escuro ? "claro" : "escuro", e)}
       aria-label={rotulo}
       data-tip={rotulo}
       data-tip-lado="baixo"

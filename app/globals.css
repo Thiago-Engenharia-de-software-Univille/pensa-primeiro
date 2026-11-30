@@ -3061,3 +3061,29 @@ html[data-contraste][data-tema="escuro"] {
     transition: none !important;
   }
 }
+
+/* ---------- transição entre tema claro e escuro ---------- */
+/* View Transitions: o tema novo cresce num círculo (animação feita em trocarTema) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* navegadores sem View Transitions: as cores esmaecem */
+html.trocando-tema,
+html.trocando-tema *,
+html.trocando-tema *::before,
+html.trocando-tema *::after {
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease,
+    fill 0.4s ease,
+    stroke 0.4s ease,
+    box-shadow 0.4s ease !important;
+}

@@ -34,7 +34,7 @@ const NOMES_DICA = ["Dica 1", "Dica 2", "Explicação"];
 const NOMES_DICA_LIVRE = ["Dica 1", "Dica 2", "Dica 3"];
 // caracteres para liberar a conferência e a primeira dica
 // (em programação a resposta pode ser só "53" ou "3", então basta escrever algo)
-const MINIMO_TENTATIVA = 15;
+const MINIMO_TENTATIVA = 10;
 const MATERIAS = [
   "Matemática",
   "Biologia",

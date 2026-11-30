@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { mudarPreferencia, TEMAS, usePreferencias } from "@/lib/acessibilidade";
+import {
+  mudarPreferencia,
+  TEMAS,
+  usePreferencias,
+  trocarTema,
+} from "@/lib/acessibilidade";
 import { APRESENTACAO } from "@/lib/links";
 import { TrocaIdioma, useT } from "./Idioma";
 
@@ -198,7 +203,7 @@ export default function MenuPrincipal() {
                     type="button"
                     role="radio"
                     aria-checked={prefs.tema === id}
-                    onClick={() => mudarPreferencia("tema", id)}
+                    onClick={(e) => trocarTema(id, e)}
                   >
                     {t(nome)}
                   </button>

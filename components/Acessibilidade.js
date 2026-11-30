@@ -17,6 +17,7 @@ import {
   TAMANHOS,
   TEMAS,
   usePreferencias,
+  trocarTema,
 } from "@/lib/acessibilidade";
 import { useIdioma, useT, TrocaIdioma } from "./Idioma";
 import {
@@ -575,7 +576,7 @@ export default function Acessibilidade() {
                   role="radio"
                   aria-checked={prefs.tema === id}
                   className={prefs.tema === id ? "ativo" : ""}
-                  onClick={() => mudarPreferencia("tema", id)}
+                  onClick={(e) => trocarTema(id, e)}
                 >
                   {t(nome)}
                 </button>
