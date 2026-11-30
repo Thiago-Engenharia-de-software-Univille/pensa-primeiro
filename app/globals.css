@@ -1745,3 +1745,334 @@ html:has(.voz-status) .rodape {
   background: var(--tinta);
   transition: width 0.2s;
 }
+
+/* ---------- lista de escolha feita pelo site (components/Lista.js) ---------- */
+.lista {
+  display: grid;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.lista-botao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lista-escolhida {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lista-detalhe {
+  color: var(--tinta-suave);
+  font-size: 0.82rem;
+}
+
+.lista-seta {
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+.lista-botao[aria-expanded="true"] .lista-seta {
+  transform: rotate(180deg);
+}
+
+.lista-opcoes {
+  max-height: 260px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--tinta);
+  border-radius: 10px;
+  background: var(--papel);
+}
+
+.lista-grupo {
+  padding: 8px 8px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.lista-opcao {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lista-opcao:hover,
+.lista-opcao:focus-visible {
+  background: var(--fundo);
+}
+
+.lista-opcao:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: -3px;
+}
+
+.lista-opcao[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.lista-marca {
+  align-self: center;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.a11y-voz {
+  align-items: flex-start;
+}
+
+/* ---------- chat de ajuda (components/Ajuda.js) ---------- */
+.ajuda-botao {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--papel);
+  font: 600 1.6rem/1 var(--serifa), Georgia, serif;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.ajuda-botao:hover {
+  background: var(--vermelho);
+  transform: translateY(-2px);
+}
+
+.ajuda-botao:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 4px;
+}
+
+.ajuda-chat {
+  position: fixed;
+  right: 16px;
+  bottom: 84px;
+  z-index: 85;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  width: min(380px, calc(100vw - 32px));
+  height: min(540px, calc(100vh - 120px));
+  border: 2px solid var(--tinta);
+  border-radius: 18px;
+  background: var(--papel);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  animation: balao-entra 0.25s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  transform-origin: bottom right;
+}
+
+.ajuda-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.ajuda-guia {
+  overflow: visible;
+}
+
+.ajuda-titulo {
+  font-size: 1.2rem;
+}
+
+.ajuda-sub {
+  font-size: 0.82rem;
+  color: var(--tinta-suave);
+}
+
+.ajuda-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 14px 6px;
+}
+
+.ajuda-msg {
+  display: grid;
+  gap: 6px;
+  max-width: 86%;
+}
+
+.ajuda-msg p {
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.ajuda-msg.dele {
+  align-self: flex-start;
+}
+
+.ajuda-msg.dele p {
+  border: 1px solid var(--linha);
+  border-bottom-left-radius: 4px;
+  background: #fff;
+}
+
+.ajuda-msg.minha {
+  align-self: flex-end;
+}
+
+.ajuda-msg.minha p {
+  border-bottom-right-radius: 4px;
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.ajuda-acoes button,
+.ajuda-sugestoes button {
+  padding: 6px 12px;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ajuda-acoes button:hover,
+.ajuda-sugestoes button:hover {
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.ajuda-sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.ajuda-pensando {
+  display: flex;
+  gap: 4px;
+}
+
+.ajuda-pensando span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tinta-suave);
+  animation: pensando 1s ease-in-out infinite;
+}
+
+.ajuda-pensando span:nth-child(2) { animation-delay: 0.15s; }
+.ajuda-pensando span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes pensando {
+  0%, 100% { opacity: 0.3; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+.ajuda-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 6px;
+  border-top: 1px solid var(--linha);
+}
+
+.ajuda-campo {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.ajuda-campo:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 1px;
+}
+
+.ajuda-enviar {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--papel);
+  cursor: pointer;
+}
+
+.ajuda-enviar:disabled {
+  background: #b9b9b7;
+  cursor: not-allowed;
+}
+
+.ajuda-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px 10px;
+  font-size: 0.78rem;
+  color: var(--tinta-suave);
+}
+
+.ajuda-rodape .ditado {
+  margin-top: 0;
+}
+
+/* o chat e o aviso da voz não cobrem o fim da página */
+.rodape {
+  padding-bottom: 96px;
+}
+
+@media (max-width: 480px) {
+  .ajuda-chat {
+    right: 8px;
+    left: 8px;
+    bottom: 80px;
+    width: auto;
+    height: min(560px, calc(100vh - 100px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ajuda-chat,
+  .ajuda-pensando span {
+    animation: none;
+  }
+}

@@ -4,7 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import Medidor from "@/components/Medidor";
 import Robo from "@/components/Robo";
-import { useHistorico, useConferencias, limpar, RESULTADOS } from "@/lib/historico";
+import {
+  useHistorico,
+  useConferencias,
+  limpar,
+  RESULTADOS,
+} from "@/lib/historico";
 import { NIVEIS } from "@/lib/nivel";
 import {
   ORDEM,
@@ -19,7 +24,8 @@ import {
 } from "@/lib/estatisticas";
 import styles from "./painel.module.css";
 
-const formatarData = (iso) => new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
+const formatarData = (iso) =>
+  new Date(iso).toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 export default function Painel() {
@@ -33,7 +39,8 @@ export default function Painel() {
         <div className={styles.vazioTexto}>
           <h1 className={styles.titulo}>Seu painel ainda está vazio.</h1>
           <p className={styles.sub}>
-            Resolva a primeira pergunta e aqui aparece quanto você conseguiu fazer sem abrir a resposta.
+            Resolva a primeira pergunta e aqui aparece quanto você conseguiu
+            fazer sem abrir a resposta.
           </p>
           <div className="acoes">
             <Link href="/estudar" className="botao">
@@ -51,9 +58,12 @@ export default function Painel() {
 
   const achados = conferencias.filter((c) => c.acertou).length;
   const mediaDicas = total
-    ? (historico.reduce((soma, s) => soma + s.dicas, 0) / total).toLocaleString("pt-BR", {
-        maximumFractionDigits: 1,
-      })
+    ? (historico.reduce((soma, s) => soma + s.dicas, 0) / total).toLocaleString(
+        "pt-BR",
+        {
+          maximumFractionDigits: 1,
+        },
+      )
     : "0";
   const sequencia = sequenciaDeDias(historico);
   const proximo = calcularProximoPasso(historico);
@@ -64,13 +74,22 @@ export default function Painel() {
 
       {/* resumo em números */}
       <ul className={styles.resumo}>
-        <li data-tip="Perguntas que você terminou neste navegador." data-tip-alinha="esquerda">
+        <li
+          data-tip="Perguntas que você terminou neste navegador."
+          data-tip-alinha="esquerda"
+        >
           <strong>{total}</strong>
-          <span>{total === 1 ? "pergunta estudada" : "perguntas estudadas"}</span>
+          <span>
+            {total === 1 ? "pergunta estudada" : "perguntas estudadas"}
+          </span>
         </li>
         <li data-tip="Dias seguidos com pelo menos uma pergunta, contando até hoje.">
           <strong>{sequencia}</strong>
-          <span>{sequencia === 1 ? "dia seguido estudando" : "dias seguidos estudando"}</span>
+          <span>
+            {sequencia === 1
+              ? "dia seguido estudando"
+              : "dias seguidos estudando"}
+          </span>
         </li>
         <li data-tip="Quantas dicas você abriu, em média, em cada pergunta. Menos dicas = mais autonomia.">
           <strong>{mediaDicas}</strong>
@@ -95,7 +114,12 @@ export default function Painel() {
             <p>{proximo.motivo}</p>
             {proximo.faltam > 1 && (
               <p className={styles.nota}>
-                {plural(proximo.faltam, "pergunta ainda não tentada", "perguntas ainda não tentadas")}.
+                {plural(
+                  proximo.faltam,
+                  "pergunta ainda não tentada",
+                  "perguntas ainda não tentadas",
+                )}
+                .
               </p>
             )}
           </div>
@@ -123,6 +147,7 @@ export default function Painel() {
         <button
           className="botao discreto"
           onClick={limpar}
+          data-ajuda="apagar"
           data-tip="Apaga tudo o que foi salvo neste navegador: perguntas, rodadas e conquistas."
         >
           Apagar histórico
@@ -148,19 +173,31 @@ function Estudo({ historico }) {
         <Medidor valor={autonomia} className={styles.medidor} />
         <div>
           <strong className={styles.numero}>{autonomia}%</strong>
-          <p className={styles.legendaNumero}>das perguntas você resolveu sem abrir a resposta</p>
+          <p className={styles.legendaNumero}>
+            das perguntas você resolveu sem abrir a resposta
+          </p>
         </div>
       </div>
 
       <div className={styles.divisao}>
-        <h2 className={styles.subtitulo}>Como você resolveu</h2>
+        <h2 className={styles.subtitulo} data-ajuda="resultados">
+          Como você resolveu
+        </h2>
         <div
           className={styles.barra}
           role="img"
-          aria-label={visiveis.map((t) => `${RESULTADOS[t]}: ${contagem[t]}`).join(", ")}
+          aria-label={visiveis
+            .map((t) => `${RESULTADOS[t]}: ${contagem[t]}`)
+            .join(", ")}
         >
           {visiveis.map((t) =>
-            contagem[t] > 0 ? <span key={t} className={styles[t]} style={{ flexGrow: contagem[t] }} /> : null,
+            contagem[t] > 0 ? (
+              <span
+                key={t}
+                className={styles[t]}
+                style={{ flexGrow: contagem[t] }}
+              />
+            ) : null,
           )}
         </div>
         <Legenda visiveis={visiveis} contagem={contagem} />
@@ -169,8 +206,12 @@ function Estudo({ historico }) {
       <UltimosDias historico={historico} visiveis={visiveis} />
 
       <div className={styles.divisao}>
-        <h2 className={styles.subtitulo}>Por matéria</h2>
-        <p className={styles.nota}>Quanto de cada matéria você resolveu sem abrir a resposta.</p>
+        <h2 className={styles.subtitulo} data-ajuda="materias">
+          Por matéria
+        </h2>
+        <p className={styles.nota}>
+          Quanto de cada matéria você resolveu sem abrir a resposta.
+        </p>
         {["escola", "programacao"].map((area) => {
           const lista = materias.filter((m) =>
             area === "escola" ? m.area !== "programacao" : m.area === area,
@@ -187,7 +228,11 @@ function Estudo({ historico }) {
                       <span style={{ width: `${Math.max(m.pct, 2)}%` }} />
                     </span>
                     <span className={styles.valorMateria}>
-                      {m.pct}%<small> · {plural(m.total, "pergunta", "perguntas")}</small>
+                      {m.pct}%
+                      <small>
+                        {" "}
+                        · {plural(m.total, "pergunta", "perguntas")}
+                      </small>
                     </span>
                   </li>
                 ))}
@@ -199,7 +244,9 @@ function Estudo({ historico }) {
 
       {totalComNivel > 0 && (
         <div className={styles.divisao}>
-          <h2 className={styles.subtitulo}>Nível de ajuda que você usou</h2>
+          <h2 className={styles.subtitulo} data-ajuda="niveis">
+            Nível de ajuda que você usou
+          </h2>
           <ul className={styles.niveis}>
             {Object.entries(NIVEIS).map(([id, n]) => (
               <li key={id}>
@@ -209,13 +256,17 @@ function Estudo({ historico }) {
             ))}
           </ul>
           {niveis.dificil === 0 && (
-            <p className={styles.nota}>Quando se sentir seguro, tente uma pergunta no difícil.</p>
+            <p className={styles.nota}>
+              Quando se sentir seguro, tente uma pergunta no difícil.
+            </p>
           )}
         </div>
       )}
 
       <div className={styles.divisao}>
-        <h2 className={styles.subtitulo}>Últimas perguntas</h2>
+        <h2 className={styles.subtitulo} data-ajuda="ultimas">
+          Últimas perguntas
+        </h2>
         <table className={styles.tabela}>
           <thead>
             <tr>
@@ -270,7 +321,9 @@ function UltimosDias({ historico, visiveis }) {
 
   return (
     <div className={styles.divisao}>
-      <h2 className={styles.subtitulo}>Últimos 7 dias</h2>
+      <h2 className={styles.subtitulo} data-ajuda="semana">
+        Últimos 7 dias
+      </h2>
       <Legenda visiveis={visiveis} />
       <div className={styles.grafico} onPointerLeave={() => setAtivo(null)}>
         <div className={styles.linhaBase} aria-hidden="true" />
@@ -284,12 +337,23 @@ function UltimosDias({ historico, visiveis }) {
             onBlur={() => setAtivo(null)}
             aria-label={`${d.data}: ${plural(d.total, "pergunta", "perguntas")}`}
           >
-            <span className={styles.pilha} style={{ height: (d.total / maximo) * ALTURA }}>
+            <span
+              className={styles.pilha}
+              style={{ height: (d.total / maximo) * ALTURA }}
+            >
               {visiveis.map((t) =>
-                d[t] > 0 ? <span key={t} className={styles[t]} style={{ flexGrow: d[t] }} /> : null,
+                d[t] > 0 ? (
+                  <span
+                    key={t}
+                    className={styles[t]}
+                    style={{ flexGrow: d[t] }}
+                  />
+                ) : null,
               )}
             </span>
-            {d.total > 0 && <span className={styles.valorColuna}>{d.total}</span>}
+            {d.total > 0 && (
+              <span className={styles.valorColuna}>{d.total}</span>
+            )}
             <span className={styles.rotuloDia}>{d.rotulo}</span>
             {ativo === i && (
               <span className={styles.dica} role="tooltip">
@@ -339,8 +403,8 @@ function UltimosDias({ historico, visiveis }) {
 function SemEstudo() {
   return (
     <p className={styles.sub}>
-      Você ainda não estudou nenhuma pergunta. Quando estudar, aqui aparece quanto resolveu sem abrir a
-      resposta.
+      Você ainda não estudou nenhuma pergunta. Quando estudar, aqui aparece
+      quanto resolveu sem abrir a resposta.
     </p>
   );
 }
@@ -352,12 +416,18 @@ function SensoCritico({ conferencias }) {
 
   return (
     <div className={styles.divisao}>
-      <h2 className={styles.subtitulo}>Senso crítico</h2>
+      <h2 className={styles.subtitulo} data-ajuda="senso">
+        Senso crítico
+      </h2>
       <p className={styles.critico}>
-        <strong>{achados}</strong> de {plural(conferencias.length, "erro", "erros")} da IA
+        <strong>{achados}</strong> de{" "}
+        {plural(conferencias.length, "erro", "erros")} da IA
         {achados === 1 ? " encontrado" : " encontrados"} no Confira a IA.
       </p>
-      <ol className={styles.sequencia} aria-label="Últimas rodadas, da mais antiga para a mais nova">
+      <ol
+        className={styles.sequencia}
+        aria-label="Últimas rodadas, da mais antiga para a mais nova"
+      >
         {recentes.map((c) => (
           <li
             key={c.data}
@@ -377,7 +447,7 @@ function Conquistas({ historico, conferencias }) {
   const feitas = lista.filter((c) => c.feita).length;
   return (
     <div className={styles.divisao}>
-      <h2 className={styles.subtitulo}>
+      <h2 className={styles.subtitulo} data-ajuda="conquistas">
         Conquistas{" "}
         <small className={styles.contagemConquistas}>
           {feitas} de {lista.length}
@@ -393,7 +463,9 @@ function Conquistas({ historico, conferencias }) {
               <strong>{c.nome}</strong>
               <span>{c.descricao}</span>
             </span>
-            <span className="sr-only">{c.feita ? "(conquistada)" : "(ainda não)"}</span>
+            <span className="sr-only">
+              {c.feita ? "(conquistada)" : "(ainda não)"}
+            </span>
           </li>
         ))}
       </ul>

@@ -2,6 +2,8 @@ import { Inter_Tight, Marcellus } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
 import Acessibilidade from "@/components/Acessibilidade";
+import Ajuda from "@/components/Ajuda";
+import Apontador from "@/components/Apontador";
 import CabecaRobo from "@/components/CabecaRobo";
 import ComandosVoz from "@/components/ComandosVoz";
 import LeitorDoMouse from "@/components/LeitorDoMouse";
@@ -67,6 +69,9 @@ export default function RootLayout({ children }) {
         <Narrador />
         <LeitorDoMouse />
         <Tour id="geral" passos={TOUR_GERAL} />
+        <Tour id="apontar" passos={[]} automatico={false} />
+        <Apontador />
+        <Ajuda />
       </body>
     </html>
   );

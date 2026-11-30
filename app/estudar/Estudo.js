@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CabecaRobo from "@/components/CabecaRobo";
 import Etapas from "@/components/Etapas";
-import { perguntas, buscarPergunta, perguntaLivre, areaDe } from "@/lib/perguntas";
+import {
+  perguntas,
+  buscarPergunta,
+  perguntaLivre,
+  areaDe,
+} from "@/lib/perguntas";
 import { NIVEIS, useNivel, suavizarRetorno } from "@/lib/nivel";
 import NivelSeletor from "@/components/NivelSeletor";
 import Tour from "@/components/Tour";
@@ -16,7 +21,11 @@ import { registrar, RESULTADOS } from "@/lib/historico";
 import { podeVerificar, verificar } from "@/lib/verificador";
 import { conferirComIA } from "@/lib/conferirIA";
 import { filtrar, LIMITES } from "@/lib/filtro";
-import { sugestoesDeEscrita, juntarSugestoes, aplicarSugestoes } from "@/lib/escrita";
+import {
+  sugestoesDeEscrita,
+  juntarSugestoes,
+  aplicarSugestoes,
+} from "@/lib/escrita";
 import styles from "./estudo.module.css";
 
 const NOMES_DICA = ["Dica 1", "Dica 2", "Explicação"];
@@ -24,12 +33,15 @@ const NOMES_DICA_LIVRE = ["Dica 1", "Dica 2", "Dica 3"];
 // caracteres para liberar a conferência e a primeira dica
 // (em programação a resposta pode ser só "53" ou "3", então basta escrever algo)
 const MINIMO_TENTATIVA = 15;
-const minimoPara = (pergunta) => (pergunta && areaDe(pergunta) === "programacao" ? 1 : MINIMO_TENTATIVA);
+const minimoPara = (pergunta) =>
+  pergunta && areaDe(pergunta) === "programacao" ? 1 : MINIMO_TENTATIVA;
 
 const MENSAGEM_FIM = {
   sozinho: "Nenhuma dica usada. Foi tudo seu.",
-  dicas: (usadas, total) => `Você usou ${usadas} de ${total} dicas e chegou lá por conta própria.`,
-  resposta: "Tudo bem precisar da resposta. Tente outra pergunta e veja se consegue abrir menos dicas.",
+  dicas: (usadas, total) =>
+    `Você usou ${usadas} de ${total} dicas e chegou lá por conta própria.`,
+  resposta:
+    "Tudo bem precisar da resposta. Tente outra pergunta e veja se consegue abrir menos dicas.",
   travei:
     "Faz parte. Anote a dúvida e leve para a aula ou para o material da matéria: chegar com a pergunta certa já é meio caminho.",
 };
@@ -58,6 +70,23 @@ export default function Estudo() {
   const [textoLivre, setTextoLivre] = useState("");
   const [avisoLivre, setAvisoLivre] = useState(null);
   const [conferindo, setConferindo] = useState(false);
+
+  // o chat de ajuda pode mandar uma dúvida de estudo para cá: já abre a pergunta livre escrita
+  useEffect(() => {
+    const preencher = () => {
+      let t = null;
+      try {
+        t = sessionStorage.getItem("pensa-primeiro:pergunta-livre");
+        sessionStorage.removeItem("pensa-primeiro:pergunta-livre");
+      } catch {}
+      if (!t) return;
+      setTextoLivre(t.slice(0, LIMITES.pergunta));
+      setEscrevendoLivre(true);
+    };
+    preencher();
+    window.addEventListener("pensa:pergunta-livre", preencher);
+    return () => window.removeEventListener("pensa:pergunta-livre", preencher);
+  }, []);
   // a explicação das dicas aparece só na primeira vez (guardado no navegador)
   const [explicou, setExplicou] = useState(() => {
     try {
@@ -95,11 +124,20 @@ export default function Estudo() {
     escrita = [],
     ocultas = false,
   } = sessao;
-  const etapa = !pergunta ? "escolher" : resultado ? "fim" : params.get("e") === "dicas" ? "dicas" : "tentar";
+  const etapa = !pergunta
+    ? "escolher"
+    : resultado
+      ? "fim"
+      : params.get("e") === "dicas"
+        ? "dicas"
+        : "tentar";
   const indiceEtapa = { escolher: 0, tentar: 1, dicas: 2, fim: 3 }[etapa];
 
   function atualizar(mudancas) {
-    setSessoes((s) => ({ ...s, [pergunta.id]: { ...(s[pergunta.id] ?? SESSAO_NOVA), ...mudancas } }));
+    setSessoes((s) => ({
+      ...s,
+      [pergunta.id]: { ...(s[pergunta.id] ?? SESSAO_NOVA), ...mudancas },
+    }));
   }
 
   function ir(id, e) {
@@ -111,7 +149,8 @@ export default function Estudo() {
 
   function escolher(id) {
     // pergunta já terminada começa de novo; pergunta pela metade continua de onde parou
-    if (sessoes[id]?.resultado || id === "livre") setSessoes((s) => ({ ...s, [id]: SESSAO_NOVA }));
+    if (sessoes[id]?.resultado || id === "livre")
+      setSessoes((s) => ({ ...s, [id]: SESSAO_NOVA }));
     setEscrevendoLivre(false);
     ir(id, sessoes[id]?.dicas && !sessoes[id]?.resultado ? "dicas" : null);
   }
@@ -161,11 +200,16 @@ export default function Estudo() {
     const escritaLocal = sugestoesDeEscrita(tentativa);
     if (local?.status === "certo") {
       atualizar({ escrita: escritaLocal });
-      terminar(dicasAbertas === 0 ? "sozinho" : "dicas", { ...local, fonte: "site" });
+      terminar(dicasAbertas === 0 ? "sozinho" : "dicas", {
+        ...local,
+        fonte: "site",
+      });
       return;
     }
     // filtro local: responde na hora e nem chega a gastar a IA
-    const barrado = filtrar(tentativa, "tentativa", { codigo: areaDe(pergunta) === "programacao" });
+    const barrado = filtrar(tentativa, "tentativa", {
+      codigo: areaDe(pergunta) === "programacao",
+    });
     if (barrado) {
       atualizar({ retorno: { status: "foco", mensagem: barrado.mensagem } });
       return;
@@ -175,9 +219,13 @@ export default function Estudo() {
     // pausa curta antes de poder conferir de novo: evita cliques em sequência gastando a cota
     setTimeout(() => setConferindo(false), 1500);
     // sem IA disponível, vale o verificador local (se houver) com o aviso de indisponibilidade
-    const r = ia.status === "indisponivel" && local ? { ...local, aviso: ia.mensagem } : ia;
+    const r =
+      ia.status === "indisponivel" && local
+        ? { ...local, aviso: ia.mensagem }
+        : ia;
     atualizar({ escrita: juntarSugestoes(escritaLocal, ia.escrita ?? []) });
-    if (r.status === "certo") terminar(dicasAbertas === 0 ? "sozinho" : "dicas", r);
+    if (r.status === "certo")
+      terminar(dicasAbertas === 0 ? "sozinho" : "dicas", r);
     else {
       atualizar({ retorno: r });
       // errou na primeira etapa: já mostra o painel de dicas ao lado (todas ainda fechadas;
@@ -203,10 +251,12 @@ export default function Estudo() {
         <Etapas atual={0} />
         <h1 className={styles.titulo}>O que você quer estudar?</h1>
         <p className={styles.nota}>
-          As dicas foram escritas pelo grupo para simular a IA. A conferência das respostas usa a IA de
-          verdade.
+          As dicas foram escritas pelo grupo para simular a IA. A conferência
+          das respostas usa a IA de verdade.
         </p>
-        <NivelSeletor />
+        <div data-ajuda="nivel">
+          <NivelSeletor />
+        </div>
         <ul className={styles.opcoes}>
           {perguntas.map((p, i) => {
             const s = sessoes[p.id];
@@ -219,29 +269,52 @@ export default function Estudo() {
             return (
               <li key={p.id}>
                 {novaArea && (
-                  <h2 className={styles.grupo}>
-                    {areaDe(p) === "programacao" ? "Programação" : "Matérias da escola"}
+                  <h2
+                    className={styles.grupo}
+                    data-ajuda={
+                      areaDe(p) === "programacao" ? "programacao" : "escola"
+                    }
+                  >
+                    {areaDe(p) === "programacao"
+                      ? "Programação"
+                      : "Matérias da escola"}
                   </h2>
                 )}
-                <button className={`opcao ${styles.opcao}`} onClick={() => escolher(p.id)}>
+                <button
+                  className={`opcao ${styles.opcao}`}
+                  onClick={() => escolher(p.id)}
+                >
                   <span className={styles.materia}>
                     {p.materia}
-                    {andamento && <span className={styles.andamento}>{andamento}</span>}
+                    {andamento && (
+                      <span className={styles.andamento}>{andamento}</span>
+                    )}
                   </span>
                   <span className={styles.enunciadoOpcao}>
                     {p.enunciado}
-                    {p.codigo && <code className={styles.codigoMini}>{p.codigo.split("\n")[0]}</code>}
+                    {p.codigo && (
+                      <code className={styles.codigoMini}>
+                        {p.codigo.split("\n")[0]}
+                      </code>
+                    )}
                   </span>
                 </button>
               </li>
             );
           })}
           <li className={styles.livre}>
-            <h2 className={styles.grupo}>Outra dúvida</h2>
+            <h2 className={styles.grupo} data-ajuda="livre">
+              Outra dúvida
+            </h2>
             {!(escrevendoLivre || perguntaId === "livre") ? (
-              <button className={`opcao ${styles.opcao}`} onClick={() => setEscrevendoLivre(true)}>
+              <button
+                className={`opcao ${styles.opcao}`}
+                onClick={() => setEscrevendoLivre(true)}
+              >
                 <span className={styles.materia}>Sua pergunta</span>
-                <span className={styles.enunciadoOpcao}>Tenho uma dúvida que não está aqui</span>
+                <span className={styles.enunciadoOpcao}>
+                  Tenho uma dúvida que não está aqui
+                </span>
               </button>
             ) : (
               <form
@@ -256,8 +329,8 @@ export default function Estudo() {
                 <label htmlFor="livre" className={styles.rotuloFolha}>
                   Qual é a sua pergunta?
                   <span className={styles.nota}>
-                    As dicas para perguntas livres são de método: ensinam o caminho, não o conteúdo. A IA
-                    confere a sua resposta.
+                    As dicas para perguntas livres são de método: ensinam o
+                    caminho, não o conteúdo. A IA confere a sua resposta.
                   </span>
                 </label>
                 <textarea
@@ -268,20 +341,33 @@ export default function Estudo() {
                   placeholder="Ex.: Como calcular a área de um triângulo?"
                   autoFocus
                 />
-                <Ditado campo="a sua pergunta" aoTexto={(t) => setTextoLivre(juntarDitado(textoLivre, t))} />
+                <Ditado
+                  campo="a sua pergunta"
+                  aoTexto={(t) => setTextoLivre(juntarDitado(textoLivre, t))}
+                />
                 {avisoLivre && (
-                  <p className={`${styles.retorno} ${styles.foco}`} role="status">
+                  <p
+                    className={`${styles.retorno} ${styles.foco}`}
+                    role="status"
+                  >
                     {avisoLivre}
                   </p>
                 )}
                 <div className="acoes">
-                  <button className="botao" disabled={textoLivre.trim().length < 10}>
+                  <button
+                    className="botao"
+                    disabled={textoLivre.trim().length < 10}
+                  >
                     Continuar
                   </button>
                   <button
                     type="button"
                     className="botao discreto"
-                    onClick={() => (perguntaId === "livre" ? ir(null, null) : setEscrevendoLivre(false))}
+                    onClick={() =>
+                      perguntaId === "livre"
+                        ? ir(null, null)
+                        : setEscrevendoLivre(false)
+                    }
                   >
                     Cancelar
                   </button>
@@ -299,9 +385,12 @@ export default function Estudo() {
 
   const tentativaValida = tentativa.trim().length >= minimoPara(pergunta);
   // o nível de ajuda decide quantas dicas existem e quando a resposta pode ser aberta
-  const dicas = semResposta ? pergunta.dicas : pergunta.dicas.slice(0, ajuda.dicasMaximas);
+  const dicas = semResposta
+    ? pergunta.dicas
+    : pergunta.dicas.slice(0, ajuda.dicasMaximas);
   const todasAbertas = dicasAbertas >= dicas.length;
-  const respostaLiberada = dicasAbertas >= Math.min(ajuda.respostaDepoisDe, dicas.length);
+  const respostaLiberada =
+    dicasAbertas >= Math.min(ajuda.respostaDepoisDe, dicas.length);
   const terminou = etapa === "fim";
   const dicasVisiveis = terminou ? dicas.length : dicasAbertas; // no fim, dá para rever tudo
   const respostaAberta = respostaVista || terminou;
@@ -312,9 +401,15 @@ export default function Estudo() {
         <Etapas
           atual={indiceEtapa}
           aoClicar={(i) =>
-            i === 0 ? estudarOutra() : i === 1 ? ir(pergunta.id, null) : ir(pergunta.id, "dicas")
+            i === 0
+              ? estudarOutra()
+              : i === 1
+                ? ir(pergunta.id, null)
+                : ir(pergunta.id, "dicas")
           }
-          liberadas={etapa === "fim" ? 1 : dicasAbertas > 0 || etapa === "dicas" ? 3 : 2}
+          liberadas={
+            etapa === "fim" ? 1 : dicasAbertas > 0 || etapa === "dicas" ? 3 : 2
+          }
         />
         <div className={styles.topoDireita}>
           {etapa !== "fim" && (
@@ -341,7 +436,14 @@ export default function Estudo() {
         <Ouvir
           className={styles.ouvir}
           rotulo="Ouvir a pergunta"
-          texto={() => [pergunta.enunciado, pergunta.codigo && "Com o código mostrado na tela."].filter(Boolean).join(" ")}
+          texto={() =>
+            [
+              pergunta.enunciado,
+              pergunta.codigo && "Com o código mostrado na tela.",
+            ]
+              .filter(Boolean)
+              .join(" ")
+          }
         />
         {pergunta.codigo && (
           <pre className={styles.codigo}>
@@ -356,7 +458,9 @@ export default function Estudo() {
           resultado={resultado}
           retorno={retorno}
           mensagemFim={
-            resultado === "dicas" ? MENSAGEM_FIM.dicas(dicasAbertas, dicas.length) : MENSAGEM_FIM[resultado]
+            resultado === "dicas"
+              ? MENSAGEM_FIM.dicas(dicasAbertas, dicas.length)
+              : MENSAGEM_FIM[resultado]
           }
           acoes={
             <div className="acoes">
@@ -397,7 +501,10 @@ export default function Estudo() {
             autoFocus
             data-tour="tentativa"
           />
-          <Ditado campo="a sua tentativa" aoTexto={(t) => mudarTentativa(juntarDitado(tentativa, t))} />
+          <Ditado
+            campo="a sua tentativa"
+            aoTexto={(t) => mudarTentativa(juntarDitado(tentativa, t))}
+          />
           <div className="acoes">
             <button
               className="botao"
@@ -425,7 +532,11 @@ export default function Estudo() {
             {dicasAbertas === 0 && (
               <button
                 className="botao discreto"
-                onClick={() => irParaDicas({ tentativa: tentativa.trim() || "Não sei por onde começar." })}
+                onClick={() =>
+                  irParaDicas({
+                    tentativa: tentativa.trim() || "Não sei por onde começar.",
+                  })
+                }
                 data-tip="Vai para as dicas mesmo sem tentativa. Tudo bem começar por aqui."
               >
                 Não sei por onde começar
@@ -442,9 +553,13 @@ export default function Estudo() {
             )}
           </div>
           {!tentativaValida && tentativa.length > 0 ? (
-            <p className={styles.nota}>Escreva um pouco mais para liberar a conferência e a dica.</p>
+            <p className={styles.nota}>
+              Escreva um pouco mais para liberar a conferência e a dica.
+            </p>
           ) : (
-            <p className={`${styles.nota} ${styles.soTeclado}`}>Dica: Ctrl+Enter também confere.</p>
+            <p className={`${styles.nota} ${styles.soTeclado}`}>
+              Dica: Ctrl+Enter também confere.
+            </p>
           )}
           <Retorno retorno={retorno} />
           <Escrita
@@ -461,7 +576,9 @@ export default function Estudo() {
             <label htmlFor="tentativa" className={styles.rotuloFolha}>
               {terminou ? "O que você escreveu" : "Sua tentativa"}
               {etapa === "dicas" && (
-                <span className={styles.nota}>Dá para ir corrigindo enquanto lê as dicas.</span>
+                <span className={styles.nota}>
+                  Dá para ir corrigindo enquanto lê as dicas.
+                </span>
               )}
             </label>
             <textarea
@@ -474,7 +591,10 @@ export default function Estudo() {
               readOnly={etapa === "fim"}
             />
             {etapa === "dicas" && (
-              <Ditado campo="a sua tentativa" aoTexto={(t) => mudarTentativa(juntarDitado(tentativa, t))} />
+              <Ditado
+                campo="a sua tentativa"
+                aoTexto={(t) => mudarTentativa(juntarDitado(tentativa, t))}
+              />
             )}
             {etapa === "dicas" && (
               <div className="acoes">
@@ -492,7 +612,9 @@ export default function Estudo() {
                     {retorno && retorno.status !== "certo" && (
                       <button
                         className="botao discreto"
-                        onClick={() => terminar(dicasAbertas === 0 ? "sozinho" : "dicas")}
+                        onClick={() =>
+                          terminar(dicasAbertas === 0 ? "sozinho" : "dicas")
+                        }
                         data-tip="Use se a conferência se enganou. A pergunta fica marcada como resolvida."
                       >
                         Acho que acertei
@@ -538,12 +660,19 @@ export default function Estudo() {
                       ? "Ainda não foi dessa vez, e tudo bem."
                       : "Aqui ficam as dicas."}
                   </strong>{" "}
-                  {retorno && retorno.status !== "certo" && "Por isso as dicas apareceram aqui do lado. "}
-                  Elas começam fechadas e só abrem quando você pedir, uma de cada vez. A resposta fica lacrada
-                  até o fim. Dá para ocultar as dicas de novo quando quiser, e o seu painel mostra quantas
+                  {retorno &&
+                    retorno.status !== "certo" &&
+                    "Por isso as dicas apareceram aqui do lado. "}
+                  Elas começam fechadas e só abrem quando você pedir, uma de
+                  cada vez. A resposta fica lacrada até o fim. Dá para ocultar
+                  as dicas de novo quando quiser, e o seu painel mostra quantas
                   você usou.
                 </p>
-                <button type="button" className={styles.escritaBotao} onClick={marcarExplicado}>
+                <button
+                  type="button"
+                  className={styles.escritaBotao}
+                  onClick={marcarExplicado}
+                >
                   Entendi
                 </button>
               </div>
@@ -578,14 +707,18 @@ export default function Estudo() {
 
             {semResposta ? (
               <p className={styles.dicaFechada}>
-                Pergunta livre não tem resposta pronta neste protótipo. Confira o que você chegou com o
-                material da aula ou com o professor.
+                Pergunta livre não tem resposta pronta neste protótipo. Confira
+                o que você chegou com o material da aula ou com o professor.
               </p>
             ) : (
-              <div className={`${styles.resposta} ${respostaAberta ? styles.aberta : ""}`}>
+              <div
+                className={`${styles.resposta} ${respostaAberta ? styles.aberta : ""}`}
+              >
                 <span className={styles.nomeDica}>Resposta</span>
                 <p aria-hidden={!respostaAberta}>
-                  {respostaAberta ? pergunta.resposta : "A resposta fica aqui até o final."}
+                  {respostaAberta
+                    ? pergunta.resposta
+                    : "A resposta fica aqui até o final."}
                 </p>
                 {!respostaAberta && (
                   <button
@@ -622,7 +755,9 @@ export default function Estudo() {
                   {!todasAbertas && (
                     <button
                       className="botao secundario"
-                      onClick={() => atualizar({ dicas: dicasAbertas + 1, ocultas: false })}
+                      onClick={() =>
+                        atualizar({ dicas: dicasAbertas + 1, ocultas: false })
+                      }
                       data-tip="Mostra a próxima dica. O painel conta quantas você usou."
                     >
                       Abrir {nomes[dicasAbertas].toLowerCase()}
@@ -669,13 +804,20 @@ const TITULOS = {
 function Retorno({ retorno }) {
   if (!retorno || retorno.status === "certo") return null;
   return (
-    <div className={`${styles.retorno} ${styles[retorno.status]}`} role="status">
+    <div
+      className={`${styles.retorno} ${styles[retorno.status]}`}
+      role="status"
+    >
       <p>
         <strong>{TITULOS[retorno.status]}</strong> {retorno.mensagem}
       </p>
-      {retorno.fonte === "ia" && <p className={styles.fonteRetorno}>Conferido pela IA (Gemini)</p>}
+      {retorno.fonte === "ia" && (
+        <p className={styles.fonteRetorno}>Conferido pela IA (Gemini)</p>
+      )}
       {retorno.aviso && (
-        <p className={styles.fonteRetorno}>{retorno.aviso} Conferido pelo verificador do site.</p>
+        <p className={styles.fonteRetorno}>
+          {retorno.aviso} Conferido pelo verificador do site.
+        </p>
       )}
       {retorno.status === "indisponivel" && (
         <p className={styles.fonteRetorno}>
@@ -690,15 +832,24 @@ function Retorno({ retorno }) {
 function Veredito({ resultado, retorno, mensagemFim, acoes, escrita }) {
   const confirmado = retorno?.status === "certo";
   let selo;
-  if (confirmado && retorno.fonte === "ia") selo = "Resposta conferida pela IA (Gemini): está certa.";
-  else if (confirmado) selo = "Resposta conferida pelo verificador do site: está certa.";
-  else if (resultado === "resposta") selo = "Você abriu a resposta. Compare com o que escreveu, logo abaixo.";
+  if (confirmado && retorno.fonte === "ia")
+    selo = "Resposta conferida pela IA (Gemini): está certa.";
+  else if (confirmado)
+    selo = "Resposta conferida pelo verificador do site: está certa.";
+  else if (resultado === "resposta")
+    selo = "Você abriu a resposta. Compare com o que escreveu, logo abaixo.";
   else if (resultado === "travei")
-    selo = "Pergunta livre sem resposta pronta: confira com o material da aula.";
-  else selo = "Você marcou como resolvida, mas a conferência não confirmou. Compare com a resposta abaixo.";
+    selo =
+      "Pergunta livre sem resposta pronta: confira com o material da aula.";
+  else
+    selo =
+      "Você marcou como resolvida, mas a conferência não confirmou. Compare com a resposta abaixo.";
 
   return (
-    <div className={`${styles.veredito} ${confirmado ? styles.vereditoCerto : ""}`} role="status">
+    <div
+      className={`${styles.veredito} ${confirmado ? styles.vereditoCerto : ""}`}
+      role="status"
+    >
       <p className={styles.selo}>
         <span aria-hidden="true">{confirmado ? "✓" : "•"}</span> {selo}
       </p>
@@ -718,21 +869,32 @@ function Escrita({ sugestoes, aoAplicar, aoDispensar }) {
     <div className={styles.escrita}>
       <p>
         <span aria-hidden="true">✎ </span>
-        {sugestoes.length === 1 ? "Uma dica de escrita, se quiser: " : "Umas dicas de escrita, se quiser: "}
+        {sugestoes.length === 1
+          ? "Uma dica de escrita, se quiser: "
+          : "Umas dicas de escrita, se quiser: "}
         {sugestoes.map((s, i) => (
           <span key={s.de}>
             {i > 0 && ", "}
-            <span className={styles.de}>{s.de}</span> → <strong>{s.para}</strong>
+            <span className={styles.de}>{s.de}</span> →{" "}
+            <strong>{s.para}</strong>
           </span>
         ))}
         .
       </p>
       {aoAplicar && (
         <div className={styles.escritaAcoes}>
-          <button type="button" className={styles.escritaBotao} onClick={aoAplicar}>
+          <button
+            type="button"
+            className={styles.escritaBotao}
+            onClick={aoAplicar}
+          >
             Corrigir para mim
           </button>
-          <button type="button" className={styles.escritaBotao} onClick={aoDispensar}>
+          <button
+            type="button"
+            className={styles.escritaBotao}
+            onClick={aoDispensar}
+          >
             Deixar assim
           </button>
         </div>

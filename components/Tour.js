@@ -40,7 +40,7 @@ function achar(seletor) {
 const FOLGA = 8; // espaço em volta do destaque
 const MARGEM = 16; // distância mínima da borda da tela
 
-export default function Tour({ id, passos, depoisDe = null }) {
+export default function Tour({ id, passos, depoisDe = null, automatico = true }) {
   const router = useRouter();
   const [lista, setLista] = useState(null); // passos que existem nesta tela; null = fechado
   const [indice, setIndice] = useState(0);
@@ -52,13 +52,16 @@ export default function Tour({ id, passos, depoisDe = null }) {
   const focoAntes = useRef(null);
   const base = useId();
 
-  const abrir = useCallback(() => {
-    const existentes = passos.filter((p) => !p.alvo || achar(p.alvo));
+  const abrir = useCallback(
+    (outros) => {
+      const existentes = (outros ?? passos).filter((p) => !p.alvo || achar(p.alvo));
     if (!existentes.length) return;
-    focoAntes.current = document.activeElement;
-    setIndice(0);
-    setLista(existentes);
-  }, [passos]);
+      focoAntes.current = document.activeElement;
+      setIndice(0);
+      setLista(existentes);
+    },
+    [passos],
+  );
 
   const fechar = useCallback(() => {
     marcarVisto(id);
@@ -72,6 +75,7 @@ export default function Tour({ id, passos, depoisDe = null }) {
 
   // primeira visita: abre sozinho (depois do outro tour, se houver)
   useEffect(() => {
+    if (!automatico) return;
     let timer;
     const tentar = () => {
       if (tourVisto(id) || (depoisDe && !tourVisto(depoisDe))) return;
@@ -85,12 +89,12 @@ export default function Tour({ id, passos, depoisDe = null }) {
       clearTimeout(timer);
       window.removeEventListener("pensa:tour-fim", tentar);
     };
-  }, [id, depoisDe, abrir]);
+  }, [id, depoisDe, abrir, automatico]);
 
   // chamado de novo (painel de acessibilidade, voz)
   useEffect(() => {
     const pedido = (e) => {
-      if (e.detail?.id === id) abrir();
+      if (e.detail?.id === id) abrir(e.detail.passos); // passos avulsos (ex.: o chat apontando algo)
     };
     window.addEventListener("pensa:tour", pedido);
     return () => window.removeEventListener("pensa:tour", pedido);
@@ -244,6 +248,7 @@ export default function Tour({ id, passos, depoisDe = null }) {
                 onClick={() => {
                   fechar();
                   if (a.href) router.push(a.href);
+                  a.aoClicar?.();
                 }}
               >
                 {a.rotulo}

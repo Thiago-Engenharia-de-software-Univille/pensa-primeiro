@@ -22,6 +22,7 @@ import {
 } from "@/lib/piper";
 import { calar, estaFalando, falar, lerPagina, limiteDaVoz, tentarPiperDeNovo, suportaFalar, suportaOuvir, vozesPortuguesas, vozNatural } from "@/lib/voz";
 import { COMANDOS } from "./ComandosVoz";
+import Lista from "./Lista";
 
 const nada = () => () => {};
 
@@ -146,7 +147,8 @@ export default function Acessibilidade() {
     if (!aberto) return;
     painelRef.current?.querySelector("button, [href]")?.focus({ preventScroll: true });
     const tecla = (e) => {
-      if (e.key === "Escape" && !document.querySelector(".tour-balao")) {
+      // Esc dentro da lista de vozes fecha só a lista
+      if (e.key === "Escape" && !document.querySelector(".tour-balao") && !e.target.closest?.("[role='listbox']")) {
         setAberto(false);
         botaoRef.current?.focus();
       }
@@ -296,43 +298,45 @@ export default function Acessibilidade() {
               </div>
 
               <div className="a11y-linha a11y-coluna">
-                <label className="a11y-nome" htmlFor={`${tituloId}-voz`}>
-                  Voz
+                <span className="a11y-nome">
+                  <span id={`${tituloId}-voz`}>Voz</span>
                   <span className="a11y-desc">
                     As vozes do Pensa Primeiro são neurais, soam como gente e chegam a 5×. Na primeira vez
                     baixam uns 90 MB (depois ficam guardadas neste navegador). As do navegador não baixam
                     nada.
                   </span>
-                </label>
+                </span>
                 <div className="a11y-voz">
-                  <select
-                    id={`${tituloId}-voz`}
-                    className="a11y-select"
-                    value={prefs.vozNome}
-                    onChange={(e) => {
+                  <Lista
+                    rotuloId={`${tituloId}-voz`}
+                    valor={prefs.vozNome}
+                    aoMudar={(v) => {
                       calar();
-                      if (ehPiper(e.target.value)) tentarPiperDeNovo();
-                      mudarPreferencia("vozNome", e.target.value);
+                      if (ehPiper(v)) tentarPiperDeNovo();
+                      mudarPreferencia("vozNome", v);
                     }}
-                  >
-                    <optgroup label="Vozes do Pensa Primeiro (neurais)">
-                      {VOZES_PIPER.map((v, i) => (
-                        <option key={v.id} value={PREFIXO + v.id}>
-                          {v.nome}
-                          {i === 0 ? " · recomendada" : ""}
-                        </option>
-                      ))}
-                    </optgroup>
-                    <optgroup label="Vozes do navegador">
-                      <option value="">Automática (a melhor do navegador)</option>
-                      {vozes.map((v) => (
-                        <option key={v.name} value={v.name}>
-                          {v.name.replace(/^(Microsoft|Google)\s+/, "").replace(/\s*-\s*Portuguese.*$/, "")}
-                          {vozNatural(v) ? " · mais natural" : ""}
-                        </option>
-                      ))}
-                    </optgroup>
-                  </select>
+                    grupos={[
+                      {
+                        titulo: "Vozes do Pensa Primeiro (neurais)",
+                        opcoes: VOZES_PIPER.map((v, i) => ({
+                          valor: PREFIXO + v.id,
+                          rotulo: v.nome,
+                          detalhe: i === 0 ? "recomendada" : "neural",
+                        })),
+                      },
+                      {
+                        titulo: "Vozes do navegador",
+                        opcoes: [
+                          { valor: "", rotulo: "Automática", detalhe: "a melhor do navegador" },
+                          ...vozes.map((v) => ({
+                            valor: v.name,
+                            rotulo: v.name.replace(/^(Microsoft|Google)\s+/, "").replace(/\s*-\s*Portuguese.*$/, ""),
+                            detalhe: vozNatural(v) ? "mais natural" : "do navegador",
+                          })),
+                        ],
+                      },
+                    ]}
+                  />
                   <button
                     type="button"
                     className="botao secundario a11y-acao"

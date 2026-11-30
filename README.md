@@ -62,6 +62,14 @@ Botão **Acessibilidade** no topo de todas as páginas:
 - Teclado: link "Pular para o conteúdo", foco sempre visível, Esc fecha painel e tour, atalhos listados no painel.
 - Leitor de tela: menu com `aria-current`, dicas dos botões como `aria-description`, dicas e resultados anunciados (`aria-live`).
 
+**Chat de dúvidas (botão "?" no canto):** o Parafuso tira dúvidas sobre o site, abre páginas e aponta onde fica cada coisa. Ele só fala do site:
+1. As respostas prontas (`lib/ajuda.js`) cobrem as dúvidas comuns na hora, sem gastar IA.
+2. Pedidos fora do assunto (receita, redação, conversa) e tentativas de manipular a IA são barrados antes de chegar nela.
+3. Dúvidas de estudo vão para o Estudar como pergunta livre.
+4. Só o resto vai para o Gemini (`/api/ajuda`), com um roteiro do site e regras rígidas.
+
+O servidor repete os filtros, só repassa o texto da IA quando o assunto é o site e descarta respostas longas, com código ou com listas. Os limites são os mesmos da conferência.
+
 **Tour do Parafuso:** na primeira visita, o robozinho da manutenção explica o site em balões (`lib/tours.js`). Na primeira pergunta aberta, ele explica o passo a passo do estudo. Dá para chamá-lo de novo pelo painel ou dizendo "tour".
 
 ## Licença

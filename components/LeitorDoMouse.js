@@ -9,7 +9,7 @@ import { destacar, emFala, falar, textoParaLer } from "@/lib/voz";
 // Ex.: "Conferir minha resposta, botão." / "Painel, link, página atual."
 
 const INTERATIVO =
-  "a[href], button, input, textarea, select, summary, [role='button'], [role='radio'], [role='switch'], [role='tab'], [role='img'][aria-label]";
+  "a[href], button, input, textarea, select, summary, [role='button'], [role='radio'], [role='switch'], [role='tab'], [role='option'], [role='img'][aria-label]";
 const TEXTO = "h1, h2, h3, h4, p, li, dt, dd, blockquote, figcaption, caption, th, td, pre, label, legend";
 
 function nomeDe(el) {
@@ -27,7 +27,7 @@ function nomeDe(el) {
 function papelDe(el) {
   const papel = el.getAttribute("role");
   if (papel === "switch") return "interruptor";
-  if (papel === "radio") return "opção";
+  if (papel === "radio" || papel === "option") return "opção";
   if (papel === "tab") return "aba";
   if (papel === "img") return "imagem";
   if (el.matches("a")) return "link";
@@ -44,6 +44,8 @@ function estadoDe(el) {
   const marcado = el.getAttribute("aria-checked");
   if (marcado) estado.push(el.getAttribute("role") === "switch" ? (marcado === "true" ? "ligado" : "desligado") : marcado === "true" ? "selecionada" : "");
   if (el.getAttribute("aria-pressed") === "true") estado.push("marcado");
+  if (el.getAttribute("aria-selected") === "true") estado.push("selecionada");
+  if (el.getAttribute("aria-haspopup") === "listbox") estado.push("lista de opções");
   const aberto = el.getAttribute("aria-expanded") ?? (el.matches("summary") ? String(el.parentElement?.open) : null);
   if (aberto) estado.push(aberto === "true" ? "aberto" : "fechado");
   if (el.disabled || el.getAttribute("aria-disabled") === "true") estado.push("desativado");
