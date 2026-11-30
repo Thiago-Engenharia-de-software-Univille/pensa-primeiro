@@ -35,6 +35,14 @@ const NOMES_DICA_LIVRE = ["Dica 1", "Dica 2", "Dica 3"];
 // caracteres para liberar a conferência e a primeira dica
 // (em programação a resposta pode ser só "53" ou "3", então basta escrever algo)
 const MINIMO_TENTATIVA = 15;
+const MATERIAS = [
+  "Matemática",
+  "Biologia",
+  "Português",
+  "Física",
+  "Química",
+  "História",
+];
 const LINGUAGENS = [
   "HTML",
   "CSS",
@@ -181,10 +189,13 @@ export default function Estudo() {
 
   function estudarOutra() {
     setTextoLivre("");
-    // volta para a lista na mesma linguagem da pergunta (programação)
-    if (encontrada && areaDe(encontrada) === "programacao")
-      router.push(`/estudar?l=${encodeURIComponent(encontrada.materia)}`);
-    else ir(null, null);
+    // volta para a lista na mesma matéria/linguagem da pergunta
+    if (encontrada) {
+      const chave = areaDe(encontrada) === "programacao" ? "l" : "m";
+      router.push(
+        `/estudar?${chave}=${encodeURIComponent(encontrada.materia)}`,
+      );
+    } else ir(null, null);
   }
 
   function irParaDicas(mudancas = {}) {
@@ -269,6 +280,22 @@ export default function Estudo() {
   }
 
   if (etapa === "escolher") {
+    // chips: uma matéria (m) e uma linguagem (l) por vez; o endereço guarda a escolha
+    const materia = MATERIAS.includes(params.get("m"))
+      ? params.get("m")
+      : MATERIAS[0];
+    const trocar = (chave, valor) => {
+      const busca = new URLSearchParams(params.toString());
+      busca.delete("p");
+      busca.delete("e");
+      busca.set(chave, valor);
+      router.replace(`/estudar?${busca}`, { scroll: false });
+    };
+    // filtra pelo nome original (em português), que não muda com o idioma
+    const daMateria = (m) =>
+      originais
+        .filter((p) => p.materia === m)
+        .map((p) => perguntaNoIdioma(p, idioma));
     const linguagem = LINGUAGENS.includes(params.get("l"))
       ? params.get("l")
       : LINGUAGENS[0];
@@ -321,7 +348,35 @@ export default function Estudo() {
               {t("Matérias da escola")}
             </h2>
           </li>
-          {perguntas.filter((p) => areaDe(p) !== "programacao").map(cartao)}
+          <li>
+            <div
+              className={styles.linguagens}
+              role="radiogroup"
+              aria-label={t("Matéria")}
+            >
+              {MATERIAS.map((m) => {
+                const lista = daMateria(m);
+                const feitas = lista.filter(
+                  (p) => sessoes[p.id]?.resultado,
+                ).length;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={materia === m}
+                    onClick={() => trocar("m", m)}
+                  >
+                    {t(m)}
+                    <small>
+                      {feitas ? `${feitas}/${lista.length}` : lista.length}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+          </li>
+          {daMateria(materia).map(cartao)}
           <li>
             <h2 className={styles.grupo} data-ajuda="programacao">
               {t("Programação")}
@@ -343,11 +398,7 @@ export default function Estudo() {
                     type="button"
                     role="radio"
                     aria-checked={linguagem === l}
-                    onClick={() =>
-                      router.replace(`/estudar?l=${encodeURIComponent(l)}`, {
-                        scroll: false,
-                      })
-                    }
+                    onClick={() => trocar("l", l)}
                   >
                     {l}
                     <small>
