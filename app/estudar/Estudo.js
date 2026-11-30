@@ -35,6 +35,19 @@ const NOMES_DICA_LIVRE = ["Dica 1", "Dica 2", "Dica 3"];
 // caracteres para liberar a conferência e a primeira dica
 // (em programação a resposta pode ser só "53" ou "3", então basta escrever algo)
 const MINIMO_TENTATIVA = 15;
+const LINGUAGENS = [
+  "HTML",
+  "CSS",
+  "Python",
+  "JavaScript",
+  "TypeScript",
+  "C",
+  "C++",
+  "C#",
+  "COBOL",
+  "Pascal",
+  "Assembly",
+];
 const minimoPara = (pergunta) =>
   pergunta && areaDe(pergunta) === "programacao" ? 1 : MINIMO_TENTATIVA;
 
@@ -168,7 +181,10 @@ export default function Estudo() {
 
   function estudarOutra() {
     setTextoLivre("");
-    ir(null, null);
+    // volta para a lista na mesma linguagem da pergunta (programação)
+    if (encontrada && areaDe(encontrada) === "programacao")
+      router.push(`/estudar?l=${encodeURIComponent(encontrada.materia)}`);
+    else ir(null, null);
   }
 
   function irParaDicas(mudancas = {}) {
@@ -253,6 +269,40 @@ export default function Estudo() {
   }
 
   if (etapa === "escolher") {
+    const linguagem = LINGUAGENS.includes(params.get("l"))
+      ? params.get("l")
+      : LINGUAGENS[0];
+    const cartao = (p) => {
+      const s = sessoes[p.id];
+      const andamento = s?.resultado
+        ? t("Feita · refazer")
+        : s?.tentativa
+          ? t("Continuar de onde parou")
+          : null;
+      return (
+        <li key={p.id}>
+          <button
+            className={`opcao ${styles.opcao}`}
+            onClick={() => escolher(p.id)}
+          >
+            <span className={styles.materia}>
+              {t(p.materia)}
+              {andamento && (
+                <span className={styles.andamento}>{andamento}</span>
+              )}
+            </span>
+            <span className={styles.enunciadoOpcao}>
+              {p.enunciado}
+              {p.codigo && (
+                <code className={styles.codigoMini}>
+                  {p.codigo.split("\n")[0]}
+                </code>
+              )}
+            </span>
+          </button>
+        </li>
+      );
+    };
     return (
       <section className={styles.tela}>
         <Etapas atual={0} />
@@ -266,50 +316,51 @@ export default function Estudo() {
           <NivelSeletor />
         </div>
         <ul className={styles.opcoes}>
-          {perguntas.map((p, i) => {
-            const s = sessoes[p.id];
-            const andamento = s?.resultado
-              ? t("Feita · refazer")
-              : s?.tentativa
-                ? t("Continuar de onde parou")
-                : null;
-            const novaArea = i === 0 || areaDe(perguntas[i - 1]) !== areaDe(p);
-            return (
-              <li key={p.id}>
-                {novaArea && (
-                  <h2
-                    className={styles.grupo}
-                    data-ajuda={
-                      areaDe(p) === "programacao" ? "programacao" : "escola"
+          <li>
+            <h2 className={styles.grupo} data-ajuda="escola">
+              {t("Matérias da escola")}
+            </h2>
+          </li>
+          {perguntas.filter((p) => areaDe(p) !== "programacao").map(cartao)}
+          <li>
+            <h2 className={styles.grupo} data-ajuda="programacao">
+              {t("Programação")}
+            </h2>
+            {/* 11 linguagens com 5 perguntas cada: mostra uma linguagem por vez */}
+            <div
+              className={styles.linguagens}
+              role="radiogroup"
+              aria-label={t("Linguagem")}
+            >
+              {LINGUAGENS.map((l) => {
+                const daLinguagem = perguntas.filter((p) => p.materia === l);
+                const feitas = daLinguagem.filter(
+                  (p) => sessoes[p.id]?.resultado,
+                ).length;
+                return (
+                  <button
+                    key={l}
+                    type="button"
+                    role="radio"
+                    aria-checked={linguagem === l}
+                    onClick={() =>
+                      router.replace(`/estudar?l=${encodeURIComponent(l)}`, {
+                        scroll: false,
+                      })
                     }
                   >
-                    {areaDe(p) === "programacao"
-                      ? t("Programação")
-                      : t("Matérias da escola")}
-                  </h2>
-                )}
-                <button
-                  className={`opcao ${styles.opcao}`}
-                  onClick={() => escolher(p.id)}
-                >
-                  <span className={styles.materia}>
-                    {p.materia}
-                    {andamento && (
-                      <span className={styles.andamento}>{andamento}</span>
-                    )}
-                  </span>
-                  <span className={styles.enunciadoOpcao}>
-                    {p.enunciado}
-                    {p.codigo && (
-                      <code className={styles.codigoMini}>
-                        {p.codigo.split("\n")[0]}
-                      </code>
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
+                    {l}
+                    <small>
+                      {feitas
+                        ? `${feitas}/${daLinguagem.length}`
+                        : daLinguagem.length}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+          </li>
+          {perguntas.filter((p) => p.materia === linguagem).map(cartao)}
           <li className={styles.livre}>
             <h2 className={styles.grupo} data-ajuda="livre">
               {t("Outra dúvida")}

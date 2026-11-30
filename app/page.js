@@ -25,7 +25,7 @@ const ferramentas = [
     href: "/estudar",
     acao: "Escolher uma pergunta",
     texto:
-      "Perguntas da escola e de programação (HTML, CSS, Python, JavaScript, TypeScript, C, C++ e C#). Você escreve a tentativa, confere na hora e escolhe o nível de ajuda: fácil, médio ou difícil.",
+      "Perguntas da escola e de programação (HTML, CSS, Python, JavaScript, TypeScript, C, C++, C#, COBOL, Pascal e Assembly). Você escreve a tentativa, confere na hora e escolhe o nível de ajuda: fácil, médio ou difícil.",
   },
   {
     nome: "Pergunta livre",

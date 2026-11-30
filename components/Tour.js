@@ -135,7 +135,9 @@ export default function Tour({
       );
       if (!existentes.length) return;
       // um tour de cada vez: avisa os outros para fecharem
-      window.dispatchEvent(new CustomEvent("pensa:tour-abrindo", { detail: { id } }));
+      window.dispatchEvent(
+        new CustomEvent("pensa:tour-abrindo", { detail: { id } }),
+      );
       focoAntes.current = document.activeElement;
       setPulando(false);
       setIndice(0);

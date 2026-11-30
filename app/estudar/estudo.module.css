@@ -569,3 +569,56 @@
 .ouvir {
   margin-top: 2px;
 }
+
+/* escolha da linguagem (programação) */
+.linguagens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.linguagens button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1.5px solid var(--linha);
+  border-radius: 999px;
+  background: var(--papel);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.linguagens button:hover {
+  border-color: var(--tinta);
+  transform: translateY(-1px);
+}
+
+.linguagens button small {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fundo);
+  color: var(--tinta-suave);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.linguagens button[aria-checked="true"] {
+  border-color: var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+.linguagens button[aria-checked="true"] small {
+  background: var(--vermelho);
+  color: #fff;
+}
